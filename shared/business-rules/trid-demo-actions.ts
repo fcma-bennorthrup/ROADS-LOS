@@ -14,6 +14,7 @@ export function applyTridDemoAction(current: LoanApplication, action: "trid-rese
   sections["loan-estimate-generation"] = "idle";
   sections["loan-estimate-generated-at"] = null;
   sections["loan-estimate-delivered-at"] = null;
+  sections["loan-estimate-history"] = [];
   if (action === "trid-reset") {
     const clear = (key: string, fields: string[]) => {
       const value = sections[key];

@@ -45,6 +45,7 @@ describe("checklist-only reset", () => {
     expect(result.sections["loan-estimate-generation"]).toBe("idle");
     expect(result.sections["loan-estimate-generated-at"]).toBeNull();
     expect(result.sections["loan-estimate-delivered-at"]).toBeNull();
+    expect(result.sections["loan-estimate-history"]).toEqual([]);
     expect(result.sections["storage:loan-closing-disclosures:reset-test"]).toBeNull();
     expect(result.sections["storage:loan-closing-package:reset-test"]).toBeNull();
     expect(result.sections["storage:loan-runtime-activity:reset-test"]).toBe("[]");

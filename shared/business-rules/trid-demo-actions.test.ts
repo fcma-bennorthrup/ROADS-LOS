@@ -53,6 +53,7 @@ describe("TRID demo actions", () => {
       expect(next.sections[key]).toEqual(app.sections[key]);
     expect(evaluateLoanRules(next).trid.status).toBe("required");
     expect(next.sections["loan-estimate-delivered-at"]).toBeNull();
+    expect(next.sections["loan-estimate-history"]).toEqual([]);
     next.sections["storage:loan-checklist-statuses:demo"] = JSON.stringify({ "Loan Estimate": ["complete", "complete"] });
     expect(evaluateLoanRules(next).trid.status).toBe("satisfied");
   });

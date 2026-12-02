@@ -21,6 +21,7 @@ export function resetChecklistData(current: LoanApplication): LoanApplication {
     sections[`${prefix}-generated-at`] = null;
     sections[`${prefix}-delivered-at`] = null;
   }
+  sections["loan-estimate-history"] = [];
   sections["credit-pulled"] = false;
   sections["decision-outcome"] = null;
   delete sections["credit-scores"];

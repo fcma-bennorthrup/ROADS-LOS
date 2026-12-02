@@ -73,56 +73,53 @@ function renderDocuments() {
   );
 }
 
+function openLoanEstimateTab() {
+  fireEvent.mouseDown(screen.getByRole("tab", { name: "Loan Estimate" }), { button: 0 });
+}
+
+function openAtAppTab() {
+  fireEvent.mouseDown(screen.getByRole("tab", { name: "At-App Disclosures" }), { button: 0 });
+}
+
+function loanEstimateRows() {
+  return within(screen.getByTestId("loan-estimate-history")).queryAllByTestId(/^row-loan-estimate-/);
+}
+
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
 describe("DocumentsContent disclosure delivery actions", () => {
-  it("places matching delivery buttons after the existing Download and View buttons", () => {
+  it("places the At-App delivery button after Download and starts Loan Estimate delivery disabled", () => {
     renderDocuments();
 
     const download = screen.getByRole("button", { name: "Download At-App Disclosures" });
     const deliverAtApp = screen.getByRole("button", { name: "Deliver At-App Disclosures" });
-    const view = screen.getByRole("button", { name: "View Loan Estimate" });
-    const deliverEstimate = screen.getByRole("button", { name: "Deliver Loan Estimate" });
-
     expect(
       download.compareDocumentPosition(deliverAtApp) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(
-      view.compareDocumentPosition(deliverEstimate) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-
     expect(deliverAtApp.className).toBe(download.className);
     expect(deliverAtApp.style.cssText).toBe(download.style.cssText);
-    expect(deliverEstimate.className).toBe(view.className);
-    expect(deliverEstimate.style.cssText).toBe(view.style.cssText);
     expect(deliverAtApp).toHaveAttribute("aria-disabled", "true");
-    expect(deliverEstimate).toHaveAttribute("aria-disabled", "true");
+
+    openLoanEstimateTab();
+    expect(screen.getByRole("button", { name: "Deliver Loan Estimate" })).toBeDisabled();
+    expect(screen.getByTestId("text-loan-estimate-empty")).toHaveTextContent(
+      "No Loan Estimates have been generated",
+    );
   });
 
-  it.each([
-    {
-      prefix: "at-app-disclosures",
-      generateLabel: "Generate At-App Disclosures",
-      deliverLabel: "Deliver At-App Disclosures",
-    },
-    {
-      prefix: "loan-estimate",
-      generateLabel: "Generate Loan Estimate",
-      deliverLabel: "Deliver Loan Estimate",
-    },
-  ])("records delivery after $generateLabel finishes", ({ prefix, generateLabel, deliverLabel }) => {
+  it("records At-App delivery after generation finishes", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-09-09T15:45:00"));
     renderDocuments();
 
-    const generate = screen.getByRole("button", { name: generateLabel });
-    const deliver = screen.getByRole("button", { name: deliverLabel });
+    const generate = screen.getByRole("button", { name: "Generate At-App Disclosures" });
+    const deliver = screen.getByRole("button", { name: "Deliver At-App Disclosures" });
 
     fireEvent.click(deliver);
-    expect(screen.queryByTestId(`text-${prefix}-delivered`)).not.toBeInTheDocument();
+    expect(screen.queryByTestId("text-at-app-disclosures-delivered")).not.toBeInTheDocument();
 
     fireEvent.click(generate);
     act(() => {
@@ -131,15 +128,56 @@ describe("DocumentsContent disclosure delivery actions", () => {
 
     expect(deliver).toHaveAttribute("aria-disabled", "false");
     fireEvent.click(deliver);
-    expect(screen.getByTestId(`text-${prefix}-delivered`)).toHaveTextContent(
+    expect(screen.getByTestId("text-at-app-disclosures-delivered")).toHaveTextContent(
       "Marked Delivered: 09/09/2026 03:45 PM",
     );
+  });
+
+  it("lists each Loan Estimate generation, newest first, and delivers only the newest", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 30, 11, 5));
+    renderDocuments();
+    openLoanEstimateTab();
+
+    const generate = screen.getByRole("button", { name: "Generate Loan Estimate" });
+    const deliver = screen.getByRole("button", { name: "Deliver Loan Estimate" });
+
+    fireEvent.click(generate);
+    expect(generate).toBeDisabled();
+    expect(screen.getByTestId("status-loan-estimate-generating")).toHaveTextContent("Generating Loan Estimate");
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(loanEstimateRows()).toHaveLength(1);
+
+    vi.setSystemTime(new Date(2026, 10, 30, 11, 12));
+    fireEvent.click(deliver);
+    expect(deliver).toBeDisabled();
+    expect(loanEstimateRows()[0]).toHaveTextContent("11/30/2026 11:05 AM11/30/2026 11:12 AMBlend");
+
+    fireEvent.click(generate);
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    const rows = loanEstimateRows();
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent(/^11\/30\/2026 11:12 AM$/);
+    expect(rows[1]).toHaveTextContent("11/30/2026 11:05 AM11/30/2026 11:12 AMBlend");
+    expect(screen.getByTestId("text-loan-estimate-page")).toHaveTextContent("Page 1 of 1");
+
+    fireEvent.click(screen.getByTestId("button-sort-loan-estimate-generated"));
+    expect(loanEstimateRows()[0]).toHaveTextContent("11/30/2026 11:05 AM");
+
+    const view = within(loanEstimateRows()[0]).getByRole("button", { name: "View Loan Estimate" });
+    fireEvent.click(view);
+    expect(loanEstimateRows()).toHaveLength(2);
   });
 
   it("synchronizes Loan Estimate generation and delivery without duplicates", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 8, 10, 16, 32));
     renderDocuments();
+    openLoanEstimateTab();
 
     const generate = screen.getByRole("button", { name: "Generate Loan Estimate" });
     const deliver = screen.getByRole("button", { name: "Deliver Loan Estimate" });
@@ -168,9 +206,7 @@ describe("DocumentsContent disclosure delivery actions", () => {
 
     expect(within(loanEstimate).getByText("2 of 2 Complete")).toBeInTheDocument();
     expect(within(loanEstimate).getByTestId("status-icon-complete")).toBeInTheDocument();
-    expect(screen.getByTestId("text-loan-estimate-delivered")).toHaveTextContent(
-      "Marked Delivered: 09/10/2026 04:40 PM",
-    );
+    expect(loanEstimateRows()[0]).toHaveTextContent("09/10/2026 04:32 PM09/10/2026 04:40 PMBlend");
     expect(screen.getByText("Loan Estimate delivered")).toBeInTheDocument();
     expect(screen.getByText("September 10, 2026 at 4:40pm")).toBeInTheDocument();
     expect(screen.getAllByText("Loan Estimate delivered")).toHaveLength(1);
@@ -189,6 +225,7 @@ describe("DocumentsContent disclosure delivery actions", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Seed completed Loan Estimate" }));
     fireEvent.click(screen.getByRole("button", { name: "Re-fire Loan Estimate" }));
+    openLoanEstimateTab();
 
     const loanEstimate = screen.getByTestId("checklist-task-loan-estimate");
     expect(within(loanEstimate).getByText("0 of 2 Complete")).toBeInTheDocument();
@@ -273,21 +310,19 @@ describe("DocumentsContent disclosure delivery actions", () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     renderDocuments();
 
+    openLoanEstimateTab();
     const generateEstimate = screen.getByRole("button", { name: "Generate Loan Estimate" });
     const deliverEstimate = screen.getByRole("button", { name: "Deliver Loan Estimate" });
-    const generateDisclosures = screen.getByRole("button", {
-      name: "Generate At-App Disclosures",
-    });
 
     fireEvent.click(generateEstimate);
     act(() => {
       vi.advanceTimersByTime(5000);
     });
     fireEvent.click(deliverEstimate);
-    expect(screen.getByTestId("text-loan-estimate-status")).toHaveTextContent("Last Generated:");
-    expect(screen.getByTestId("text-loan-estimate-delivered")).toBeInTheDocument();
+    expect(loanEstimateRows()).toHaveLength(1);
 
-    fireEvent.click(generateDisclosures);
+    openAtAppTab();
+    fireEvent.click(screen.getByRole("button", { name: "Generate At-App Disclosures" }));
     expect(screen.getByTestId("text-at-app-disclosures-status")).toHaveTextContent(
       "Generating At-App Disclosures",
     );
@@ -297,11 +332,11 @@ describe("DocumentsContent disclosure delivery actions", () => {
       vi.advanceTimersByTime(5000);
     });
 
-    expect(screen.getByTestId("text-loan-estimate-status")).toHaveTextContent(
+    expect(loanEstimateRows()).toHaveLength(0);
+    expect(screen.getByTestId("text-loan-estimate-empty")).toHaveTextContent(
       "No Loan Estimates have been generated",
     );
-    expect(screen.queryByTestId("text-loan-estimate-delivered")).not.toBeInTheDocument();
-    expect(deliverEstimate).toHaveAttribute("aria-disabled", "true");
+    expect(deliverEstimate).toBeDisabled();
     expect(screen.getByTestId("text-at-app-disclosures-status")).toHaveTextContent(
       "No At-App Disclosures have been generated",
     );

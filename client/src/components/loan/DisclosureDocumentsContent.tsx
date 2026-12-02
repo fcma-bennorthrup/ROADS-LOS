@@ -4,6 +4,13 @@ import { useLoanState } from "@/contexts/loan-application-context";
 import { useChecklist } from "@/contexts/checklist-context";
 import { useActivityPanel } from "@/contexts/loan-activity-context";
 import { formatActivityTimestamp } from "@/lib/loan-activity";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  LOAN_ESTIMATE_HISTORY_KEY, appendLoanEstimate, deliverNewestLoanEstimate, formatDocumentTimestamp,
+  loanEstimateRecords, newestLoanEstimate,
+} from "@/lib/loan-estimate-history";
+import { LoanEstimateTable } from "./LoanEstimateTable";
+import "./ClosingDocumentsContent.css";
 
 type GenerationState = "idle" | "generating" | "generated";
 
@@ -29,18 +36,7 @@ function AnimatedEllipsis() {
   return <span>{".".repeat(dots)}</span>;
 }
 
-function formatTimestamp(value?: string): string {
-  const now = value ? new Date(value) : new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  const year = now.getFullYear();
-  let hours = now.getHours();
-  const ampm = hours >= 12 ? "PM" : "AM";
-  hours = hours % 12;
-  if (hours === 0) hours = 12;
-  const minutes = String(now.getMinutes()).padStart(2, "0");
-  return `${month}/${day}/${year} ${String(hours).padStart(2, "0")}:${minutes} ${ampm}`;
-}
+const formatTimestamp = formatDocumentTimestamp;
 
 interface SecondaryAction {
   label: string;
@@ -333,60 +329,108 @@ export function DocumentsContent() {
     });
   };
 
+  const [activeTab, setActiveTab] = useState("at-app-disclosures");
+  const [savedEstimates, setSavedEstimates] = useLoanState<unknown>(LOAN_ESTIMATE_HISTORY_KEY, [], [], false);
+  const estimates = loanEstimateRecords(savedEstimates);
+  const previousReset = useRef(demoResetVersion);
+  useEffect(() => {
+    if (previousReset.current === demoResetVersion) return;
+    previousReset.current = demoResetVersion;
+    setSavedEstimates([]);
+  }, [demoResetVersion]);
+
+  const estimateProgress = useLocalDocumentProgress((generatedAt) => {
+    setSavedEstimates((previous: unknown) => appendLoanEstimate(previous, generatedAt, crypto.randomUUID()));
+    handleLoanEstimateGenerated(generatedAt);
+  }, demoResetVersion, "loan-estimate");
+  const estimateGenerating = estimateProgress.generationState === "generating";
+  const newestEstimate = newestLoanEstimate(estimates);
+  const canDeliverEstimate = !estimateGenerating && Boolean(newestEstimate && !newestEstimate.deliveredAt) &&
+    getActionStatus("Loan Estimate", 0) === "complete";
+
+  const deliverEstimate = () => {
+    if (!canDeliverEstimate) return;
+    handleLoanEstimateDelivered();
+    estimateProgress.deliver();
+    setSavedEstimates((previous: unknown) => deliverNewestLoanEstimate(previous, new Date()));
+  };
+
   return (
-    <div
-      className="loan-disclosures flex flex-col"
-      style={{
-        padding: "var(--roads-spacing-component-xl)",
-        gap: "var(--roads-spacing-component-xl)",
-      }}
-      data-testid="disclosures-content"
-    >
-      <h1 className="headline-200" style={{ color: "var(--roads-text-primary)" }} data-testid="text-disclosures-title">
+    <div className="closing-documents-content" data-testid="disclosures-content">
+      <h1 className="headline-200 closing-documents-heading" data-testid="text-disclosures-title">
         Disclosures
       </h1>
-      <DocumentSection
-        title="At-App Disclosures"
-        idleText="No At-App Disclosures have been generated"
-        generatingText="Generating At-App Disclosures"
-        generateLabel="Generate At-App Disclosures"
-        secondaryActions={[
-          {
-            label: "Download At-App Disclosures",
-            onClick: () => { /* PDF previews retired; retain the prototype control. */ },
-          },
-          {
-            label: "Deliver At-App Disclosures",
-            onClick: handleEarlyDisclosuresDelivered,
-            marksDelivered: true,
-          },
-        ]}
-        testIdPrefix="at-app-disclosures"
-        onGenerated={handleEarlyDisclosuresGenerated}
-        resetVersion={demoResetVersion}
-      />
 
-      <DocumentSection
-        title="Loan Estimate"
-        idleText="No Loan Estimates have been generated"
-        generatingText="Generating Loan Estimate"
-        generateLabel="Generate Loan Estimate"
-        secondaryActions={[
-          {
-            label: "View Loan Estimate",
-            onClick: () => { /* PDF previews retired; retain the prototype control. */ },
-          },
-          {
-            label: "Deliver Loan Estimate",
-            disabled: getActionStatus("Loan Estimate", 0) !== "complete",
-            onClick: handleLoanEstimateDelivered,
-            marksDelivered: true,
-          },
-        ]}
-        testIdPrefix="loan-estimate"
-        onGenerated={handleLoanEstimateGenerated}
-        resetVersion={demoResetVersion}
-      />
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="closing-documents-tabs">
+        <TabsList aria-label="Disclosure types" className="closing-documents-tab-list">
+          <TabsTrigger className="label-strong closing-documents-tab" value="at-app-disclosures"
+            data-testid="tab-at-app-disclosures">
+            At-App Disclosures
+          </TabsTrigger>
+          <TabsTrigger className="label-strong closing-documents-tab" value="loan-estimate"
+            data-testid="tab-loan-estimate">
+            Loan Estimate
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="at-app-disclosures" forceMount hidden={activeTab !== "at-app-disclosures"}
+          className="closing-documents-panel">
+          <DocumentSection
+            title="At-App Disclosures"
+            idleText="No At-App Disclosures have been generated"
+            generatingText="Generating At-App Disclosures"
+            generateLabel="Generate At-App Disclosures"
+            secondaryActions={[
+              {
+                label: "Download At-App Disclosures",
+                onClick: () => { /* PDF previews retired; retain the prototype control. */ },
+              },
+              {
+                label: "Deliver At-App Disclosures",
+                onClick: handleEarlyDisclosuresDelivered,
+                marksDelivered: true,
+              },
+            ]}
+            testIdPrefix="at-app-disclosures"
+            onGenerated={handleEarlyDisclosuresGenerated}
+            resetVersion={demoResetVersion}
+          />
+        </TabsContent>
+
+        <TabsContent value="loan-estimate" forceMount hidden={activeTab !== "loan-estimate"}
+          className="closing-documents-panel">
+          <div className="closing-disclosure-toolbar">
+            <button
+              type="button"
+              onClick={() => { if (!estimateGenerating) estimateProgress.generate(); }}
+              disabled={estimateGenerating}
+              className="label-strong closing-documents-button closing-documents-button-primary"
+              data-testid="button-generate-loan-estimate"
+            >
+              Generate Loan Estimate
+            </button>
+            <button
+              type="button"
+              onClick={deliverEstimate}
+              disabled={!canDeliverEstimate}
+              className="label-strong closing-documents-button"
+              data-testid="button-deliver-loan-estimate"
+            >
+              Deliver Loan Estimate
+            </button>
+          </div>
+
+          <div className="closing-disclosure-feedback" aria-live="polite">
+            {estimateGenerating && (
+              <p className="body-200" data-testid="status-loan-estimate-generating">
+                Generating Loan Estimate<AnimatedEllipsis />
+              </p>
+            )}
+          </div>
+
+          <LoanEstimateTable records={estimates} generating={estimateGenerating} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
