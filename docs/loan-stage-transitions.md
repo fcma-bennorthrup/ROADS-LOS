@@ -7,7 +7,7 @@ This guide lists what must be saved on a loan before the prototype moves it to t
 - **Automatic moves happen when a change is saved.** After every accepted save, the server checks the loan's *current* stage against the requirements below. If they are all met, it moves the loan forward **one stage**.
 - **One stage per save.** If a loan already meets the requirements for two stages in a row, the first save moves it one stage, and the next save moves it again.
 - **Only saved data counts.** Unsaved edits, open drafts, and values on screen that haven't been saved are ignored.
-- **Manual override.** The first and last chevrons in the stage bar move a loan backward or forward one stage, whether or not the requirements are met.
+- **Manual override.** Clicking the first and last chevrons in the stage bar move a loan backward or forward one stage, whether or not the requirements are met.
 - **Pre-Approval and Loan Setup** exist in the stage list but are hidden from the stage bar, and no rule moves a loan into them.
 
 ## Stage-by-stage requirements

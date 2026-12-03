@@ -70,3 +70,17 @@ mtime_ms = 1796316220624
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:fe33a2ad-8515-4e59-b2c4-2d8455ceb970/201c1841-0b52-439e-92dc-98ed231ea95a/449af091-873d-421e-a4a3-600d27ca55bd"
 storage_version_token = "1796316223778479"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "T-Ex56cgUrD-JPVjp5RWw"
+uri = "file://docs/loan-stage-transitions.pdf"
+type = "pdf"
+title = "Loan Stage Transitions (PDF)"
+description = "Printable guide to what must be saved for a loan to move to each next stage."
+logical_id = "1d60f069-628d-460b-b1c9-028712fe1be4"
+content_hash = "sha256:48bb717ba9e1d204c69fd30173f0668ce0a932978004cf177064566fd21ed308"
+size = 50828
+mtime_ms = 1796316310675
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:fe33a2ad-8515-4e59-b2c4-2d8455ceb970/1d60f069-628d-460b-b1c9-028712fe1be4/1753f365-ab51-4833-b267-155b56b477dd"
+storage_version_token = "1796316320606364"
+content_type = "application/pdf"
