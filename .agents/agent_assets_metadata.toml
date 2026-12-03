@@ -56,3 +56,17 @@ mtime_ms = 1795030268886
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:2f3783a8-421b-4591-872e-4e7105082df4/16919344-ef9d-4332-a106-e83472b98aac/2feccca2-7d67-4128-a7c8-1b680bdfe48a"
 storage_version_token = "1795030301910651"
 content_type = "text/html"
+
+[[outputs]]
+id = "qOkA1Q0pka9NTQfRdR9p7"
+uri = "file://docs/loan-stage-transitions.md"
+type = "text"
+title = "Loan Stage Transitions"
+description = "What must be saved for a loan to move to each next stage, and where in the app it happens."
+logical_id = "201c1841-0b52-439e-92dc-98ed231ea95a"
+content_hash = "sha256:e5908a3762d1c0d7ac4a2f24a16b9e0df4ba746905688f36f6e553c086adf4a5"
+size = 5274
+mtime_ms = 1796316220624
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:fe33a2ad-8515-4e59-b2c4-2d8455ceb970/201c1841-0b52-439e-92dc-98ed231ea95a/449af091-873d-421e-a4a3-600d27ca55bd"
+storage_version_token = "1796316223778479"
+content_type = "text/markdown"
