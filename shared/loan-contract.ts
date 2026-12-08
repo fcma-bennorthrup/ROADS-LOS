@@ -15,7 +15,14 @@ const fields = z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])
 // Parcel is an optional text identifier (leading zeros and separators matter).
 // Existing documents without it remain valid; saves persist it in the same
 // subject-property JSON section without rewriting other loans.
-export const subjectPropertySchema = fields.refine(
+// Collateral owners are a list of borrower ids; older documents hold only the
+// single collateralOwnerId text field and stay valid.
+export const subjectPropertySchema = z.record(
+  z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(z.string())]),
+).refine(
+  value => Object.entries(value).every(([key, item]) => !Array.isArray(item) || key === "collateralOwnerIds"),
+  "Only collateral owners may be a list.",
+).refine(
   value => value.parcel === undefined || typeof value.parcel === "string",
   "Parcel must be text.",
 );

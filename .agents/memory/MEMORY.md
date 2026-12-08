@@ -47,3 +47,4 @@
 - [Isolated browser layout checks](browser-layout-harness.md) — real components with intercepted fixtures avoid touching saved loans and bypass legacy artifact limitations.
 - [Page indentation hierarchy](page-indentation-policy.md) — side-nav offsets: page headers 24px, subheaders 32px, fields 40px; count nested padding only once.
 - [Demo credit scores](demo-credit-scores.md) — repeat pulls randomize each borrower's score from 680–820; display primary wage earner first.
+- [Collateral owner multi-select](collateral-owner-scope.md) — borrowers only, "Collateral Owner / N" summary; legacy single owner mirrors first selection.

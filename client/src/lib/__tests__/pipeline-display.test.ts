@@ -60,6 +60,6 @@ it("new blank forms have no stale fields and Blend keeps no liabilities and loan
   expect(blend["current-liabilities"]).toEqual([]);
   expect(blend["noncurrent-liabilities"]).toEqual([]);
   expect(blend["borrower-secondary"]).toBeUndefined();
-  expect(blend["subject-property"]).toMatchObject({ collateralOwnerId: "new-blend-primary", monthlyPropertyTaxes: "", monthlyInsurance: "" });
+  expect(blend["subject-property"]).toMatchObject({ collateralOwnerId: "new-blend-primary", collateralOwnerIds: ["new-blend-primary"], monthlyPropertyTaxes: "", monthlyInsurance: "" });
   expect(blend["current-assets"]).toEqual(expect.arrayContaining([expect.objectContaining({ borrowerId: "new-blend-primary" })]));
 });

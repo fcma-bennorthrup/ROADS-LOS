@@ -13,6 +13,13 @@ describe("saved loan change history", () => {
       { field: "Subject Property / Monthly Insurance", section: "Collateral", previousValue: "0", newValue: "—" },
     ]);
   });
+  it("records a collateral owner list as one field after its first selection", () => {
+    expect(changesForSave("subject-property", { collateralOwnerIds: [] }, { collateralOwnerIds: ["a"] }, 1)).toEqual([]);
+    expect(changesForSave("subject-property", { collateralOwnerIds: ["a"] }, { collateralOwnerIds: ["a", "b"] }, 2))
+      .toMatchObject([{ field: "Subject Property / Collateral Owner Ids", previousValue: "a", newValue: "a, b" }]);
+    expect(changesForSave("subject-property", { collateralOwnerIds: ["a"] }, { collateralOwnerIds: [] }, 3))
+      .toMatchObject([{ previousValue: "a", newValue: "—" }]);
+  });
   it("does not record initialization or blank fields receiving their first value", () => {
     expect(changesForSave("loan-details", undefined, { amount: "100" }, 1)).toEqual([]);
     expect(changesForSave("loan-details", { amount: "" }, { amount: "100" }, 1)).toEqual([]);

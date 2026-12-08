@@ -10,7 +10,7 @@ import { useLocation } from "wouter";
 import { useOptionalLoanId } from "@/contexts/loan-id-context";
 import { useToast } from "@/hooks/use-toast";
 import type { Borrower } from "@shared/schema";
-import { RoadsDropdown } from "./RoadsDropdown";
+import { RoadsMultiSelect } from "./RoadsMultiSelect";
 
 function CollateralField({
   label,
@@ -220,7 +220,9 @@ interface AddressData {
 
 interface SubjectPropertyData extends AddressData {
   parcel?: string;
+  /** Legacy single owner; kept equal to the first selected owner for older readers. */
   collateralOwnerId: string;
+  collateralOwnerIds: string[];
   monthlyPropertyTaxes: string;
   monthlyInsurance: string;
 }
@@ -392,8 +394,7 @@ function loadSubjectProperty(storageKey: string): SubjectPropertyData {
         ...(saved as AddressData),
         parcel: typeof (saved as Partial<SubjectPropertyData>).parcel === "string"
           ? (saved as SubjectPropertyData).parcel : "",
-        collateralOwnerId: typeof (saved as Partial<SubjectPropertyData>).collateralOwnerId === "string"
-          ? (saved as SubjectPropertyData).collateralOwnerId : "",
+        ...normalizeCollateralOwners(saved as Partial<SubjectPropertyData>),
         monthlyPropertyTaxes: typeof (saved as Partial<SubjectPropertyData>).monthlyPropertyTaxes === "string"
           ? (saved as SubjectPropertyData).monthlyPropertyTaxes : "",
         monthlyInsurance: typeof (saved as Partial<SubjectPropertyData>).monthlyInsurance === "string"
@@ -403,7 +404,15 @@ function loadSubjectProperty(storageKey: string): SubjectPropertyData {
   } catch {
     // Fall through to the prototype defaults.
   }
-  return { ...DEFAULT_ADDRESS, parcel: "", collateralOwnerId: "", monthlyPropertyTaxes: "", monthlyInsurance: "" };
+  return { ...DEFAULT_ADDRESS, parcel: "", collateralOwnerId: "", collateralOwnerIds: [], monthlyPropertyTaxes: "", monthlyInsurance: "" };
+}
+
+/** Saved loans may hold only the legacy single owner; it becomes the first selection. */
+function normalizeCollateralOwners(saved: Partial<SubjectPropertyData> | undefined): Pick<SubjectPropertyData, "collateralOwnerId" | "collateralOwnerIds"> {
+  const ids = Array.isArray(saved?.collateralOwnerIds)
+    ? saved.collateralOwnerIds.filter((id): id is string => typeof id === "string" && id !== "")
+    : typeof saved?.collateralOwnerId === "string" && saved.collateralOwnerId ? [saved.collateralOwnerId] : [];
+  return { collateralOwnerId: ids[0] ?? "", collateralOwnerIds: ids };
 }
 
 const EMPTY_EVALUATION: EvaluationData = {
@@ -628,6 +637,9 @@ export function CollateralContent({
   const [isEditingAddress, setIsEditingAddress] = useState(false);
   const [addressFields, setAddressFields, saveAddress] = useLoanDraft<SubjectPropertyData>("subject-property",
     loadSubjectProperty(subjectPropertyStorageKey));
+  // Only owners still on the loan are shown; removed borrowers stay saved until edited.
+  const savedOwnerIds = normalizeCollateralOwners(addressFields).collateralOwnerIds;
+  const collateralOwnerIds = savedOwnerIds.filter(id => borrowers.some(borrower => borrower.id === id));
   const [savedAddressFields, setSavedAddressFields] = useState<SubjectPropertyData>(() =>
     addressFields,
   );
@@ -642,13 +654,13 @@ export function CollateralContent({
   const [eval2Fields, setEval2Fields, saveEval2] = useLoanDraft<FullEvaluationData>("evaluation-2", { ...EMPTY_FULL_EVAL }, { ...EMPTY_FULL_EVAL }, false);
   const [savedEval2Fields, setSavedEval2Fields] = useState<FullEvaluationData>({ ...eval2Fields });
 
-  const updateAddressField = (key: keyof SubjectPropertyData) => (value: string) => {
+  const updateAddressField = (key: Exclude<keyof SubjectPropertyData, "collateralOwnerIds">) => (value: string) => {
     setAddressFields((prev) => ({ ...prev, [key]: value }));
   };
 
   useEffect(() => {
     if (!consumeDemoReset("collateral")) return;
-    const clearedAddress = { ...EMPTY_ADDRESS, parcel: "", collateralOwnerId: "", monthlyPropertyTaxes: "", monthlyInsurance: "" };
+    const clearedAddress = { ...EMPTY_ADDRESS, parcel: "", collateralOwnerId: "", collateralOwnerIds: [] as string[], monthlyPropertyTaxes: "", monthlyInsurance: "" };
     saveAddress(clearedAddress);
     setAddressFields(clearedAddress);
     setSavedAddressFields(clearedAddress);
@@ -772,15 +784,14 @@ export function CollateralContent({
               <span className="label-strong" style={{ color: "var(--roads-text-primary)", lineHeight: "16px" }}>
                 Collateral Owner
               </span>
-              <RoadsDropdown
-                variant="field"
+              <RoadsMultiSelect
+                label="Collateral Owner"
                 disabled={!isEditingAddress}
-                ariaLabel="Collateral Owner"
-                value={addressFields.collateralOwnerId}
-                onChange={updateAddressField("collateralOwnerId")}
+                values={collateralOwnerIds}
+                onChange={ids => setAddressFields(prev => ({ ...prev, collateralOwnerId: ids[0] ?? "", collateralOwnerIds: ids }))}
                 options={borrowers.map(borrower => ({ value: borrower.id, label: borrower.name }))}
                 placeholder={borrowers.length === 0 ? "No borrowers on this loan" :
-                  addressFields.collateralOwnerId ? "Previous borrower unavailable" : "Select collateral owner"}
+                  savedOwnerIds.length ? "Previous borrower unavailable" : "Select owner(s)"}
                 testId="select-collateral-owner"
               />
             </div>

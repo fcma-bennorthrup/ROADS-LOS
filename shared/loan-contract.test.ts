@@ -53,6 +53,9 @@ describe("shared loan model", () => {
     for (const parcel of ["", "000-012-A", "Lot 3 / Block 2"])
       expect(subjectPropertySchema.safeParse({ zip: "40234", parcel }).success).toBe(true);
     expect(subjectPropertySchema.safeParse({ parcel: 123 }).success).toBe(false);
+    expect(subjectPropertySchema.safeParse({ collateralOwnerId: "a", collateralOwnerIds: ["a", "b"] }).success).toBe(true);
+    expect(subjectPropertySchema.safeParse({ collateralOwnerIds: [1] }).success).toBe(false);
+    expect(subjectPropertySchema.safeParse({ zip: ["40234"] }).success).toBe(false);
   });
   it("preserves appraiser codes in both saved evaluation sections", () => {
     const app = withBaseline();

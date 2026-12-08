@@ -148,6 +148,43 @@ describe("CollateralContent Subject Property workflow", () => {
     expect(screen.getByTestId("field-collateral-owner")).toHaveTextContent("Casey Lee");
   });
 
+  it("selects several owners with checkboxes and summarizes them as the Figma states show", () => {
+    const sections = new Map<string, unknown>();
+    vi.spyOn(applicationStore, "read").mockImplementation((key, initial) =>
+      sections.has(key) ? sections.get(key) as typeof initial : initial);
+    vi.spyOn(applicationStore, "write").mockImplementation((key, value) => { sections.set(key, value); });
+    const borrowers = [{ id: "borrower-a", name: "Jordan Lee" }, { id: "borrower-b", name: "Casey Lee" }];
+    const view = renderCollateral(borrowers);
+    fireEvent.click(screen.getByTestId("address-button-edit"));
+    const field = screen.getByTestId("select-collateral-owner");
+    expect(field).toHaveTextContent("Select owner(s)");
+    fireEvent.click(field);
+    fireEvent.click(within(screen.getByTestId("select-collateral-owner-option-borrower-b")).getByRole("checkbox"));
+    // The menu stays open between choices.
+    expect(screen.getByTestId("select-collateral-owner-menu")).toBeInTheDocument();
+    expect(field).toHaveTextContent("Casey Lee");
+    fireEvent.click(within(screen.getByTestId("select-collateral-owner-option-borrower-a")).getByRole("checkbox"));
+    expect(field).toHaveTextContent("Collateral Owner / 2");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByTestId("select-collateral-owner-menu")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("address-button-save"));
+    expect(screen.getByTestId("select-collateral-owner")).toBeDisabled();
+    expect(screen.getByTestId("select-collateral-owner")).toHaveTextContent("Collateral Owner / 2");
+    expect(sections.get("subject-property")).toMatchObject({
+      collateralOwnerId: "borrower-a", collateralOwnerIds: ["borrower-a", "borrower-b"],
+    });
+    view.unmount();
+    renderCollateral(borrowers);
+    fireEvent.click(screen.getByTestId("address-button-edit"));
+    fireEvent.click(screen.getByTestId("select-collateral-owner"));
+    fireEvent.click(within(screen.getByTestId("select-collateral-owner-option-borrower-a")).getByRole("checkbox"));
+    expect(screen.getByTestId("select-collateral-owner")).toHaveTextContent("Casey Lee");
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByTestId("select-collateral-owner-menu")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("address-button-discard"));
+    expect(screen.getByTestId("select-collateral-owner")).toHaveTextContent("Collateral Owner / 2");
+  });
+
   it("does not invent borrowers when the loan has none", () => {
     renderCollateral();
     fireEvent.click(screen.getByTestId("address-button-edit"));
@@ -164,7 +201,7 @@ describe("CollateralContent Subject Property workflow", () => {
     renderCollateral([{ id: "b", name: "A Borrower" }]);
     fireEvent.click(screen.getByTestId("address-button-edit"));
     expect(screen.getByTestId("input-address-1")).toHaveValue("Existing property");
-    expect(screen.getByTestId("select-collateral-owner")).toHaveTextContent("Select collateral owner");
+    expect(screen.getByTestId("select-collateral-owner")).toHaveTextContent("Select owner(s)");
   });
 
   it("does not expose a reset control in the checklist or collateral panel", () => {

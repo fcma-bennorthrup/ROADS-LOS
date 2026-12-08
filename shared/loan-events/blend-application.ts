@@ -114,6 +114,8 @@ export function applyBlendApplication(current: LoanApplication, { borrowerCount,
   }
   const property = record(sections["subject-property"]);
   const incomingProperty: Record<string, unknown> = { collateralOwnerId: next.borrowers[0]?.id,
+    // Fill-only: an empty list adopts a legacy single owner, else the primary borrower.
+    collateralOwnerIds: [blank(property.collateralOwnerId) ? next.borrowers[0]?.id : property.collateralOwnerId].filter(Boolean),
     monthlyPropertyTaxes: "", monthlyInsurance: "" };
   if (["address1", "city", "state", "zip"].every(field => blank(property[field]))) {
     Object.assign(incomingProperty, pick(random, addresses), { address1: `${random(100, 1000)} Example Lane`, address2: "" });

@@ -37,6 +37,20 @@ export function changesForSave(key: string, previous: unknown, next: unknown,
   const changes: LoanChange[] = [];
   function visit(before: unknown, after: unknown, path: string) {
     if (JSON.stringify(before) === JSON.stringify(after)) return;
+    // Lists of plain values (e.g. selected owners) change as one field.
+    const plain = (value: unknown) => Array.isArray(value) && value.every(item => item === null || typeof item !== "object");
+    const filled = (value: unknown) => Array.isArray(value) && value.length > 0;
+    if ((filled(before) && plain(before) && (plain(after) || after == null))
+      || (filled(after) && plain(after) && (plain(before) || before == null))) {
+      if (!filled(before)) return; // A first selection establishes a baseline, like other fields.
+      changes.push({
+        id: revision * 100000 + changes.length, field: path,
+        previousValue: (before as unknown[]).join(", "),
+        newValue: filled(after) ? (after as unknown[]).join(", ") : "—",
+        changedBy: "Prototype user", position: "—", timestamp, section, navItem: section,
+      });
+      return;
+    }
     if (Array.isArray(before) || Array.isArray(after)) {
       const oldRows = Array.isArray(before) ? before : [];
       const newRows = Array.isArray(after) ? after : [];
