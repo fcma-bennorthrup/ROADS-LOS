@@ -21,4 +21,15 @@ describe("Requested loan amount currency field", () => {
     fireEvent.blur(input);
     expect(input).toHaveValue("0.00");
   });
+
+  it("places Purchase Price before Requested Loan Amount as a currency field", () => {
+    render(<LoanDetailsContent />);
+    const field = screen.getByTestId("loan-detail-field-purchase-price");
+    expect(field.nextElementSibling).toBe(screen.getByTestId("loan-detail-field-requested-loan-amount"));
+    fireEvent.click(screen.getByTestId("button-edit-loan-details"));
+    const input = screen.getByRole("textbox", { name: "Purchase Price" });
+    fireEvent.change(input, { target: { value: "300000" } });
+    fireEvent.blur(input);
+    expect(input).toHaveValue("300,000.00");
+  });
 });

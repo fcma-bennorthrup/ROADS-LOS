@@ -111,6 +111,8 @@ function LoanDetailField({
 interface LoanDetailsState {
   loanType: string;
   loanPurpose: string;
+  /** Optional: loans saved before this field existed don't have it. */
+  purchasePrice?: string;
   requestedLoanAmount: string;
   downPaymentAmount: string;
   downPaymentSource: string;
@@ -151,6 +153,7 @@ export function LoanDetailsContent({ initialRequestedLoanAmount = "" }: LoanDeta
   const defaultState: LoanDetailsState = {
     loanType: "purchase",
     loanPurpose: "land",
+    purchasePrice: "",
     requestedLoanAmount: initialRequestedLoanAmount,
     downPaymentAmount: "$50,000.00",
     downPaymentSource: "cash_on_hand",
@@ -233,6 +236,13 @@ export function LoanDetailsContent({ initialRequestedLoanAmount = "" }: LoanDeta
               type="dropdown"
               options={LOAN_PURPOSE_OPTIONS}
               onChange={setField("loanPurpose")}
+            />
+            <LoanDetailField
+              label="Purchase Price"
+              value={fields.purchasePrice ?? ""}
+              isEditing={isEditing}
+              type="currency"
+              onChange={setField("purchasePrice")}
             />
             <LoanDetailField
               label="Requested Loan Amount"
