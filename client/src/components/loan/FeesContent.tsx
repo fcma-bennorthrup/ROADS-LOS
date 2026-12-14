@@ -7,6 +7,7 @@ import { useLoanState, useLoanEditing } from "@/contexts/loan-application-contex
 import { applicationStore } from "@/lib/loan-application-store";
 import { toast } from "@/hooks/use-toast";
 import { RoadsDropdown } from "./RoadsDropdown";
+import { roadsFieldBoxStyle, roadsFieldTextStyle } from "./RoadsField";
 import { FeeEditDialog } from "./FeeEditDialog";
 import { ChangeCircumstanceDialog } from "./ChangeCircumstanceDialog";
 import {
@@ -30,18 +31,7 @@ const FEE_OPTIONS = [
 const METHOD_OPTIONS = ["Financed", "Cash"].map((value) => ({ value, label: value }));
 const PAID_BY_OPTIONS = ["Buyer", "Seller"].map((value) => ({ value, label: value }));
 
-const inputStyle: CSSProperties = {
-  width: "100%",
-  minWidth: 0,
-  height: 40,
-  padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-  background: "var(--roads-bg-primary)",
-  border: "1px solid var(--roads-border-dark)",
-  borderRadius: "var(--roads-radius-2xs)",
-  color: "var(--roads-text-primary)",
-  lineHeight: "20px",
-  fontWeight: 600,
-};
+const inputStyle: CSSProperties = { ...roadsFieldBoxStyle(true), ...roadsFieldTextStyle };
 const buttonStyle: CSSProperties = {
   height: 32,
   borderRadius: "var(--roads-radius-2xs)",

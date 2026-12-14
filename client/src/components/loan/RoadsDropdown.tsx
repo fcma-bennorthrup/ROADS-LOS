@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { ChevronDown, Check } from "lucide-react";
+import { roadsFieldBoxStyle, roadsFieldTextStyle } from "./RoadsField";
 
 export interface DropdownOption {
   value: string;
@@ -57,28 +58,19 @@ export function RoadsDropdown({
           disabled={disabled}
           aria-expanded={!disabled && open}
           onClick={() => setOpen((v) => !v)}
-          className="label-strong"
           style={{
-            width: "100%",
-            display: "flex",
-            alignItems: "center",
+            ...roadsFieldBoxStyle(!disabled),
             justifyContent: "space-between",
-            padding: variant === "field"
-              ? "var(--roads-spacing-component-xs) var(--roads-spacing-component-m)"
-              : "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-            backgroundColor: disabled ? "var(--roads-bg-light)" : "var(--roads-bg-primary)",
-            border: disabled ? "1px solid var(--roads-border-subtle)" : "1px solid var(--roads-border-dark)",
-            borderRadius: "var(--roads-radius-2xs)",
+            ...roadsFieldTextStyle,
             color: disabled ? "var(--roads-text-tertiary)" : value ? "var(--roads-text-primary)" : "var(--roads-text-secondary)",
             cursor: disabled ? "default" : "pointer",
-            lineHeight: "20px",
-            height: variant === "field" ? 40 : 44,
+            textAlign: "left",
           }}
           data-testid={testId}
           aria-label={ariaLabel}
         >
-          <span style={variant === "field" ? { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } : undefined}>{selectedLabel || placeholder}</span>
-          <ChevronDown style={{ width: 16, height: 16, flexShrink: variant === "field" ? 0 : undefined, color: disabled ? "var(--roads-text-tertiary)" : "var(--roads-icon-dark)" }} />
+          <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{selectedLabel || placeholder}</span>
+          <ChevronDown style={{ width: 16, height: 16, flexShrink: 0, color: disabled ? "var(--roads-text-tertiary)" : "var(--roads-icon-dark)" }} />
         </button>
       ) : (
         <button

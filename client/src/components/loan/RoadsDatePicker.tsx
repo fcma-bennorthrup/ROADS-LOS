@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { DayPicker } from "react-day-picker";
 import { format, parse, isValid } from "date-fns";
 import { Calendar } from "lucide-react";
+import { roadsFieldBoxStyle, roadsFieldInputStyle } from "./RoadsField";
 
 interface RoadsDatePickerProps {
   value: string;
@@ -59,18 +60,7 @@ export function RoadsDatePicker({ value, onChange, disabled = false, testId }: R
 
   return (
     <div className="relative" ref={containerRef}>
-      <div
-        className="flex items-center w-full"
-        style={{
-          border: disabled
-            ? "1px solid var(--roads-border-subtle)"
-            : "1px solid var(--roads-border-dark)",
-          backgroundColor: disabled ? "var(--roads-bg-light)" : "var(--roads-bg-primary)",
-          borderRadius: "var(--roads-radius-2xs)",
-          padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-          height: "44px",
-        }}
-      >
+      <div style={roadsFieldBoxStyle(!disabled)}>
         <input
           type="text"
           value={value}
@@ -79,12 +69,8 @@ export function RoadsDatePicker({ value, onChange, disabled = false, testId }: R
             if (!disabled) setIsOpen(true);
           }}
           disabled={disabled}
-          className="label-strong outline-none"
           style={{
-            flex: 1,
-            color: "var(--roads-text-primary)",
-            border: "none",
-            background: "transparent",
+            ...roadsFieldInputStyle,
             cursor: disabled ? "not-allowed" : "text",
             opacity: disabled ? 0.7 : 1,
           }}

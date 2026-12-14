@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { roadsFieldBoxStyle } from "./RoadsField";
 import { MoreVertical, Pencil, ChevronDown } from "lucide-react";
 import { RoadsDropdown } from "./RoadsDropdown";
 import { LIABILITY_EXCLUSIONS, liabilityExclusionLabel } from "@shared/liability-exclusions";
@@ -82,18 +83,7 @@ function BalanceSheetField({
       >
         {label}
       </span>
-      <div
-        className="flex items-center w-full"
-        style={{
-          backgroundColor: isEditing ? "var(--roads-bg-primary)" : "var(--roads-bg-light)",
-          border: isEditing
-            ? "1px solid var(--roads-border-dark)"
-            : "1px solid var(--roads-border-subtle)",
-          borderRadius: "var(--roads-radius-2xs)",
-          padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-          gap: "var(--roads-spacing-component-xs)",
-        }}
-      >
+      <div style={roadsFieldBoxStyle(isEditing)}>
         {hasLeadingDollar && (
           <span
             className="label-strong"

@@ -5,16 +5,11 @@ import { applyFeeWaiver, type FeeRow } from "@shared/fees";
 import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { useLoanEditing } from "@/contexts/loan-application-context";
 import { RoadsDropdown } from "./RoadsDropdown";
+import { roadsFieldBoxStyle, roadsFieldTextStyle } from "./RoadsField";
 
 type FeeDraft = Pick<FeeRow, "fee" | "methodOfPayment" | "paidBy" | "paidTo" | "leAmount" | "cdAmount" | "shoppedForProvider" | "waived" | "waiver">;
 
-const inputStyle: CSSProperties = {
-  width: "100%", minWidth: 0, height: 40,
-  padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-  background: "var(--roads-bg-primary)", border: "1px solid var(--roads-border-dark)",
-  borderRadius: "var(--roads-radius-2xs)", color: "var(--roads-text-primary)",
-  lineHeight: "20px", fontWeight: 600,
-};
+const inputStyle: CSSProperties = { ...roadsFieldBoxStyle(true), ...roadsFieldTextStyle };
 const buttonStyle: CSSProperties = {
   height: 32, padding: "var(--roads-spacing-component-xs) var(--roads-spacing-component-l)",
   borderRadius: "var(--roads-radius-2xs)", border: "none", lineHeight: "16px",

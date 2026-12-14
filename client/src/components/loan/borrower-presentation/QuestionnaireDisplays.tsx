@@ -1,4 +1,5 @@
 import { applicationStore } from "@/lib/loan-application-store";
+import { roadsFieldBoxStyle } from "../RoadsField";
 
 export function DisabledRadio({
   groupName,
@@ -137,16 +138,7 @@ export function MoneyDisplayField({ value, label, testId }: { value: string; lab
         {label}
       </span>
       <div
-        className="flex items-center"
-        style={{
-          maxWidth: "320px",
-          backgroundColor: "var(--roads-bg-light)",
-          border: "1px solid var(--roads-border-subtle)",
-          borderRadius: "var(--roads-radius-2xs)",
-          padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-          gap: "var(--roads-spacing-component-xs)",
-          height: "44px",
-        }}
+        style={{ ...roadsFieldBoxStyle(false), maxWidth: "320px" }}
       >
         <span className="label-strong" style={{ color: "var(--roads-text-secondary)" }}>$</span>
         <span className="label-strong" style={{ flex: 1, color: "var(--roads-text-primary)" }}>

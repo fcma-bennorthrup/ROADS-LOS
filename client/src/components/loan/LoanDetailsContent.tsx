@@ -2,6 +2,7 @@ import "./LoanContentLayout.css";
 import { useState, useRef } from "react";
 import { Pencil } from "lucide-react";
 import { RoadsDropdown } from "./RoadsDropdown";
+import { RoadsField, RoadsTextInput } from "./RoadsField";
 import { useLoanDraft } from "@/contexts/loan-application-context";
 
 function currencyAmount(value: string): string {
@@ -30,39 +31,22 @@ function LoanDetailField({
   const [focused, setFocused] = useState(false);
   const testId = label.toLowerCase().replace(/[\s()]+/g, "-");
   return (
-    <div
-      className="flex flex-col"
-      style={{ flex: "1 1 0", gap: "var(--roads-spacing-component-xs)" }}
-      data-testid={`loan-detail-field-${testId}`}
-    >
-      <span className="label-strong" style={{ color: "var(--roads-text-primary)" }}>
-        {label}
-      </span>
+    <RoadsField label={label} flex="1 1 0" testId={`loan-detail-field-${testId}`}>
       {type === "currency" ? (
-        <div className="flex items-center w-full" style={{
-          backgroundColor: isEditing ? "var(--roads-bg-primary)" : "var(--roads-bg-light)",
-          border: `1px solid ${isEditing ? "var(--roads-border-dark)" : "var(--roads-border-subtle)"}`,
-          borderRadius: "var(--roads-radius-2xs)",
-          padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-          gap: "var(--roads-spacing-component-xs)",
-        }}>
-          <span aria-hidden="true" style={{ flexShrink: 0, color: "var(--roads-icon-dark)" }}>$</span>
-          {isEditing ? <input
-            type="text"
-            inputMode="decimal"
-            aria-label={label}
-            value={focused ? value.replace(/[$,]/g, "") : currencyAmount(value)}
-            onFocus={() => setFocused(true)}
-            onChange={event => onChange?.(event.target.value.replace(/\$/g, ""))}
-            onBlur={() => { setFocused(false); onChange?.(currencyAmount(value)); }}
-            placeholder="0.00"
-            className="label-strong outline-none"
-            style={{ flex: 1, width: 0, minWidth: 0, border: "none", background: "transparent", padding: 0, color: "var(--roads-text-primary)" }}
-            data-testid={`input-${testId}`}
-          /> : <span className="label-strong" style={{ flex: 1, color: "var(--roads-text-primary)" }}>
-            {currencyAmount(value) || "\u00A0"}
-          </span>}
-        </div>
+        <RoadsTextInput
+          currency
+          editable={isEditing}
+          value={focused ? value.replace(/[$,]/g, "") : currencyAmount(value)}
+          onChange={next => onChange?.(next.replace(/\$/g, ""))}
+          testId={`input-${testId}`}
+          inputProps={{
+            inputMode: "decimal",
+            "aria-label": label,
+            placeholder: "0.00",
+            onFocus: () => setFocused(true),
+            onBlur: () => { setFocused(false); onChange?.(currencyAmount(value)); },
+          }}
+        />
       ) : type === "dropdown" && isEditing ? (
         <RoadsDropdown
           value={value}
@@ -70,41 +54,17 @@ function LoanDetailField({
           options={(options || []).map((o) => ({ value: o.value, label: o.label }))}
           testId={`select-${testId}`}
         />
-      ) : isEditing && type === "text" ? (
-        <input
-          type="text"
-          aria-label={label}
-          value={value}
-          onChange={(e) => onChange?.(e.target.value)}
-          className="w-full outline-none label-strong"
-          style={{
-            backgroundColor: "var(--roads-bg-primary)",
-            border: "1px solid var(--roads-border-dark)",
-            borderRadius: "var(--roads-radius-2xs)",
-            padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-            color: "var(--roads-text-primary)",
-          }}
-          data-testid={`input-${testId}`}
-        />
       ) : (
-        <div
-          className="flex items-center w-full"
-          style={{
-            backgroundColor: "var(--roads-bg-light)",
-            border: "1px solid var(--roads-border-subtle)",
-            borderRadius: "var(--roads-radius-2xs)",
-            padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-          }}
-        >
-          <span
-            className="label-strong"
-            style={{ flex: 1, color: "var(--roads-text-primary)", display: "block" }}
-          >
-            {displayValue || value || "\u00A0"}
-          </span>
-        </div>
+        <RoadsTextInput
+          editable={isEditing && type === "text"}
+          value={value}
+          displayValue={displayValue || value}
+          onChange={onChange}
+          testId={`input-${testId}`}
+          inputProps={{ "aria-label": label }}
+        />
       )}
-    </div>
+    </RoadsField>
   );
 }
 

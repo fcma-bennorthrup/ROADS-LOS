@@ -11,6 +11,7 @@ import { useOptionalLoanId } from "@/contexts/loan-id-context";
 import { useToast } from "@/hooks/use-toast";
 import type { Borrower } from "@shared/schema";
 import { RoadsMultiSelect } from "./RoadsMultiSelect";
+import { RoadsField, RoadsTextInput } from "./RoadsField";
 
 function CollateralField({
   label,
@@ -29,87 +30,20 @@ function CollateralField({
   isEditing: boolean;
   onChange?: (value: string) => void;
 }) {
+  const slug = label.toLowerCase().replace(/\s+/g, "-");
   return (
-    <div
-      className="flex flex-col"
-      style={{ width: width || "288px", gap: "var(--roads-spacing-component-xs)" }}
-      data-testid={`field-${label.toLowerCase().replace(/\s+/g, "-")}`}
-    >
-      <span
-        className="label-strong"
-        style={{ color: "var(--roads-text-primary)", lineHeight: "16px" }}
-      >
-        {label}
-      </span>
-      <div
-        className="flex items-center w-full"
-        style={{
-          backgroundColor: isEditing ? "var(--roads-bg-primary)" : "var(--roads-bg-light)",
-          border: isEditing
-            ? "1px solid var(--roads-border-dark)"
-            : "1px solid var(--roads-border-subtle)",
-          borderRadius: "var(--roads-radius-2xs)",
-          padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-          gap: "var(--roads-spacing-component-xs)",
-        }}
-      >
-        {hasLeadingIcon && (
-          <span
-            style={{
-              color: "var(--roads-text-secondary)",
-              fontSize: "16px",
-              lineHeight: "20px",
-              fontWeight: 600,
-              fontFamily: "var(--roads-font-family)",
-            }}
-          >
-            $
-          </span>
-        )}
-        {isEditing ? (
-          <input
-            type="text"
-            value={value}
-            onChange={(e) => onChange?.(e.target.value)}
-            className="w-full outline-none"
-            style={{
-              flex: 1,
-              fontFamily: "var(--roads-font-family)",
-              fontSize: "16px",
-              fontWeight: 600,
-              lineHeight: "20px",
-              color: "var(--roads-text-primary)",
-              background: "transparent",
-              border: "none",
-              padding: 0,
-              height: "20px",
-            }}
-            data-testid={`input-${label.toLowerCase().replace(/\s+/g, "-")}`}
-          />
-        ) : (
-          <span
-            style={{
-              flex: 1,
-              fontFamily: "var(--roads-font-family)",
-              fontSize: "16px",
-              fontWeight: 600,
-              lineHeight: "20px",
-              color: "var(--roads-text-primary)",
-              minHeight: "20px",
-              display: "block",
-            }}
-          >
-            {value || "\u00A0"}
-          </span>
-        )}
-        {hasTrailingIcon && (
-          <Calendar
-            className="shrink-0"
-            style={{ width: 16, height: 16, color: "var(--roads-icon-dark)" }}
-          />
-        )}
-      </div>
-    </div>
+    <RoadsField label={label} width={width || "288px"} testId={`field-${slug}`}>
+      <RoadsTextInput
+        currency={hasLeadingIcon}
+        editable={isEditing}
+        value={value}
+        onChange={onChange}
+        testId={`input-${slug}`}
+        trailing={hasTrailingIcon ? (
+          <Calendar className="shrink-0" style={{ width: 16, height: 16, color: "var(--roads-icon-dark)" }} />
+        ) : undefined}
+      />
+    </RoadsField>
   );
 }
 

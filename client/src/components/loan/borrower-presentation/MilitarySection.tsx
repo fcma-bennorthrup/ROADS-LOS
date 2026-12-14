@@ -1,4 +1,5 @@
 import { Calendar } from "lucide-react";
+import { roadsFieldBoxStyle } from "../RoadsField";
 import { YesNoQuestion, DisabledCheckbox } from "./QuestionnaireDisplays";
 
 export function MilitarySection() {
@@ -67,16 +68,7 @@ export function MilitarySection() {
               Projected Expiration of Service/Tour
             </span>
             <div
-              className="flex items-center"
-              style={{
-                maxWidth: "320px",
-                backgroundColor: "var(--roads-bg-light)",
-                border: "1px solid var(--roads-border-subtle)",
-                borderRadius: "var(--roads-radius-2xs)",
-                padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-                gap: "var(--roads-spacing-component-xs)",
-                height: "44px",
-              }}
+              style={{ ...roadsFieldBoxStyle(false), maxWidth: "320px" }}
             >
               <span className="label-strong" style={{ flex: 1, color: "var(--roads-text-primary)" }}>
                 {"\u00A0"}

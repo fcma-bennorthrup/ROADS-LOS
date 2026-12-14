@@ -3,6 +3,7 @@ import { useEffect, useState, useMemo, useRef } from "react";
 import { useLoanDraft } from "@/contexts/loan-application-context";
 import { HelpCircle, Pencil, Lock, X } from "lucide-react";
 import { RoadsDropdown } from "./RoadsDropdown";
+import { RoadsField, RoadsFieldBox, RoadsFieldValue, RoadsTextInput } from "./RoadsField";
 import { RoadsDatePicker } from "./RoadsDatePicker";
 import {
   Dialog,
@@ -52,68 +53,24 @@ function ProductField({
   options?: { value: string; label: string }[];
   onChange?: (value: string) => void;
 }) {
+  const slug = label.toLowerCase().replace(/[\s()]+/g, "-");
   return (
-    <div
-      className="flex flex-col"
-      style={{ flex: "1 1 0", minWidth: "120px", gap: "var(--roads-spacing-component-xs)" }}
-      data-testid={`form-field-${label.toLowerCase().replace(/[\s()]+/g, "-")}`}
-    >
-      <span
-        className="label-strong"
-        style={{ color: "var(--roads-text-primary)" }}
-      >
-        {label}
-      </span>
+    <RoadsField label={label} flex="1 1 0" minWidth="120px" testId={`form-field-${slug}`}>
       {type === "dropdown" && isEditing ? (
         <RoadsDropdown
           value={value}
           onChange={(v) => onChange?.(v)}
           options={(options || []).map((o) => ({ value: o.value, label: o.label }))}
-          testId={`select-${label.toLowerCase().replace(/[\s()]+/g, "-")}`}
+          testId={`select-${slug}`}
         />
       ) : isEditing && type === "text" ? (
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onChange?.(e.target.value)}
-          className="w-full outline-none label-strong"
-          style={{
-            backgroundColor: "var(--roads-bg-primary)",
-            border: "1px solid var(--roads-border-dark)",
-            borderRadius: "var(--roads-radius-2xs)",
-            padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-            color: "var(--roads-text-primary)",
-            height: "44px",
-          }}
-          data-testid={`input-${label.toLowerCase().replace(/[\s()]+/g, "-")}`}
-        />
+        <RoadsTextInput editable value={value} onChange={onChange} testId={`input-${slug}`} />
       ) : (
-        <div
-          className="flex items-center w-full"
-          style={{
-            backgroundColor: isEditing ? "var(--roads-bg-primary)" : "var(--roads-bg-light)",
-            border: isEditing
-              ? "1px solid var(--roads-border-dark)"
-              : "1px solid var(--roads-border-subtle)",
-            borderRadius: "var(--roads-radius-2xs)",
-            padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-            height: "44px",
-          }}
-        >
-          <span
-            className="label-strong"
-            style={{
-              flex: 1,
-              color: "var(--roads-text-primary)",
-              minHeight: "20px",
-              display: "block",
-            }}
-          >
-            {displayValue || value || "\u00A0"}
-          </span>
-        </div>
+        <RoadsFieldBox editable={isEditing}>
+          <RoadsFieldValue>{displayValue || value}</RoadsFieldValue>
+        </RoadsFieldBox>
       )}
-    </div>
+    </RoadsField>
   );
 }
 

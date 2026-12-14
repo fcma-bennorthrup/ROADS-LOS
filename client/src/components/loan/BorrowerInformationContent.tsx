@@ -1,4 +1,5 @@
 import "./LoanContentLayout.css";
+import { ROADS_FIELD_HEIGHT, RoadsFieldBox, RoadsFieldValue, RoadsTextInput, roadsFieldInputStyle } from "./RoadsField";
 import { useState, useRef } from "react";
 import { applicationStore } from "@/lib/loan-application-store";
 import { Pencil, Calendar, ChevronDown } from "lucide-react";
@@ -204,36 +205,11 @@ function FieldLabel({ children }: { children: React.ReactNode }) {
 
 function ReadOnlyDisplay({ value, showChevron }: { value: string; showChevron?: boolean }) {
   return (
-    <div
-      className="flex items-center w-full"
-      style={{
-        backgroundColor: "var(--roads-bg-light)",
-        border: "1px solid var(--roads-border-subtle)",
-        borderRadius: "var(--roads-radius-2xs)",
-        padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-        gap: "var(--roads-spacing-component-xs)",
-        height: "44px",
-      }}
-    >
-      <span
-        className="label-strong"
-        style={{
-          flex: 1,
-          minWidth: 0,
-          color: "var(--roads-text-primary)",
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-        }}
-      >
-        {value || "\u00A0"}
-      </span>
-      {showChevron && (
-        <ChevronDown
-          style={{ width: 16, height: 16, color: "var(--roads-text-tertiary)" }}
-        />
-      )}
-    </div>
+    <RoadsFieldBox editable={false} trailing={showChevron ? (
+      <ChevronDown style={{ width: 16, height: 16, flexShrink: 0, color: "var(--roads-text-tertiary)" }} />
+    ) : undefined}>
+      <RoadsFieldValue>{value}</RoadsFieldValue>
+    </RoadsFieldBox>
   );
 }
 
@@ -260,21 +236,7 @@ function TextField({
     >
       <FieldLabel>{label}</FieldLabel>
       {isEditing ? (
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="w-full outline-none label-strong"
-          style={{
-            backgroundColor: "var(--roads-bg-primary)",
-            border: "1px solid var(--roads-border-dark)",
-            borderRadius: "var(--roads-radius-2xs)",
-            padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-            color: "var(--roads-text-primary)",
-            height: "44px",
-          }}
-          data-testid={`input-${testId}`}
-        />
+        <RoadsTextInput editable value={value} onChange={onChange} testId={`input-${testId}`} />
       ) : (
         <ReadOnlyDisplay value={value} />
       )}
@@ -311,50 +273,20 @@ function DateField({
     >
       <FieldLabel>{label}</FieldLabel>
       {isEditing ? (
-        <div
-          className="flex items-center"
-          style={{
-            backgroundColor: "var(--roads-bg-primary)",
-            border: "1px solid var(--roads-border-dark)",
-            borderRadius: "var(--roads-radius-2xs)",
-            padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-            gap: "var(--roads-spacing-component-xs)",
-            height: "44px",
-          }}
-        >
+        <RoadsFieldBox editable>
           <input
             type="date"
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            className="outline-none label-strong"
-            style={{
-              flex: 1,
-              border: "none",
-              background: "transparent",
-              padding: 0,
-              color: "var(--roads-text-primary)",
-              fontFamily: "var(--roads-font-family)",
-            }}
+            style={roadsFieldInputStyle}
             data-testid={`input-${testId}`}
           />
-        </div>
+        </RoadsFieldBox>
       ) : (
-        <div
-          className="flex items-center w-full"
-          style={{
-            backgroundColor: "var(--roads-bg-light)",
-            border: "1px solid var(--roads-border-subtle)",
-            borderRadius: "var(--roads-radius-2xs)",
-            padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
-            gap: "var(--roads-spacing-component-xs)",
-            height: "44px",
-          }}
-        >
-          <span className="label-strong" style={{ flex: 1, color: "var(--roads-text-primary)" }}>
-            {displayValue || "\u00A0"}
-          </span>
-          <Calendar style={{ width: 16, height: 16, color: "var(--roads-icon-dark)" }} />
-        </div>
+        <RoadsFieldBox editable={false}
+          trailing={<Calendar style={{ width: 16, height: 16, flexShrink: 0, color: "var(--roads-icon-dark)" }} />}>
+          <RoadsFieldValue>{displayValue}</RoadsFieldValue>
+        </RoadsFieldBox>
       )}
     </div>
   );
@@ -598,7 +530,7 @@ function PersonalInfoSection({
           />
           <label
             className="label-strong flex items-center"
-            style={{ height: "44px", gap: "var(--roads-spacing-component-xs)", color: "var(--roads-text-primary)" }}
+            style={{ height: ROADS_FIELD_HEIGHT, gap: "var(--roads-spacing-component-xs)", color: "var(--roads-text-primary)" }}
           >
             <input
               type="checkbox"

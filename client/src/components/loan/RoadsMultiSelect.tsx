@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import type { DropdownOption } from "./RoadsDropdown";
+import { roadsFieldBoxStyle, roadsFieldTextStyle } from "./RoadsField";
 
 interface RoadsMultiSelectProps {
   /** Field label; also used for the closed "Label / N" summary when several are selected. */
@@ -64,21 +65,14 @@ export function RoadsMultiSelect({
         aria-haspopup="true"
         aria-label={label}
         onClick={() => setOpen(value => !value)}
-        className={summary ? "label-strong" : "body-100"}
         style={{
-          width: "100%",
-          display: "flex",
-          alignItems: "center",
+          ...roadsFieldBoxStyle(!disabled),
           justifyContent: "space-between",
-          gap: "var(--roads-spacing-component-xs)",
-          padding: "var(--roads-spacing-component-xs) var(--roads-spacing-component-m)",
-          backgroundColor: disabled ? "var(--roads-bg-light)" : "var(--roads-bg-primary)",
-          border: disabled ? "1px solid var(--roads-border-subtle)" : "1px solid var(--roads-border-dark)",
-          borderRadius: "var(--roads-radius-2xs)",
+          ...roadsFieldTextStyle,
+          fontWeight: summary ? 600 : 400,
           color: disabled || !summary ? "var(--roads-text-tertiary)" : "var(--roads-text-primary)",
           cursor: disabled ? "default" : "pointer",
-          lineHeight: "20px",
-          height: 40,
+          textAlign: "left",
         }}
         data-testid={testId}
       >
