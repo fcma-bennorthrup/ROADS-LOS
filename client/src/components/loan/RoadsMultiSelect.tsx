@@ -70,7 +70,7 @@ export function RoadsMultiSelect({
           justifyContent: "space-between",
           ...roadsFieldTextStyle,
           fontWeight: summary ? 600 : 400,
-          color: disabled || !summary ? "var(--roads-text-tertiary)" : "var(--roads-text-primary)",
+          color: summary ? "var(--roads-text-primary)" : "var(--roads-text-tertiary)",
           cursor: disabled ? "default" : "pointer",
           textAlign: "left",
         }}
