@@ -15,19 +15,26 @@ const feeSnapshotSchema = z.object({
 // Regulation Z, 12 CFR 1026.19(e)(3)(iv)(A)–(F).
 // Recording a reason does not establish tolerance-reset eligibility or trigger TRID.
 export const CIRCUMSTANCE_REASONS = [
+  { value: "extraordinary-event", label: "Extraordinary event" },
+  { value: "new-information", label: "New information available" },
+  { value: "eligibility", label: "Change in consumer's eligibility" },
+  { value: "consumer-request", label: "Consumer Requested Changes" },
+  { value: "rate-dependent", label: "Interest rate dependent changes" },
+  { value: "expiration", label: "Expiration of Loan Estimate" },
+  { value: "construction-delay", label: "Delayed settlement/Construction Loan" },
+] as const;
+// No longer offered, but records saved with them must stay readable.
+const RETIRED_CIRCUMSTANCE_REASONS = [
   { value: "not-valid", label: "Not a valid change of circumstance" },
-  { value: "new-information", label: "New Information" },
   { value: "settlement-charges", label: "Changed circumstance affecting settlement charges" },
-  { value: "eligibility", label: "Changed circumstance affecting eligibility" },
-  { value: "consumer-request", label: "Revisions requested by the consumer" },
-  { value: "rate-dependent", label: "Interest rate dependent charges" },
-  { value: "expiration", label: "Expiration of the Loan Estimate" },
-  { value: "construction-delay", label: "Delayed settlement on a new-construction loan" },
 ] as const;
 export const circumstanceReasonSchema = z.enum([
-  "not-valid", "new-information", "settlement-charges", "eligibility", "consumer-request",
-  "rate-dependent", "expiration", "construction-delay",
+  "extraordinary-event", "new-information", "eligibility", "consumer-request",
+  "rate-dependent", "expiration", "construction-delay", "not-valid", "settlement-charges",
 ]);
+export function circumstanceReasonLabel(reason: string) {
+  return [...CIRCUMSTANCE_REASONS, ...RETIRED_CIRCUMSTANCE_REASONS].find(option => option.value === reason)?.label ?? reason;
+}
 export type CircumstanceReason = z.infer<typeof circumstanceReasonSchema>;
 export const circumstanceRecordSchema = z.object({
   id: z.string(), savedAt: z.string().datetime(), reason: circumstanceReasonSchema,

@@ -136,12 +136,12 @@ describe("FeesContent", () => {
     await user.click(screen.getByTestId("button-save-fee-table"));
     const dialog = within(await screen.findByRole("dialog", { name: "Change of circumstance reason" }));
     await user.click(dialog.getByTestId("select-circumstance-reason"));
-    await user.click(screen.getByRole("button", { name: /^Not a valid change of circumstance$/ }));
+    await user.click(screen.getByRole("button", { name: /^Extraordinary event$/ }));
     await user.type(dialog.getByLabelText("Context"), "Corrected an internal estimate.");
     await user.click(dialog.getByTestId("button-save-change-circumstance"));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(mocks.circumstances.records).toHaveLength(1);
-    expect(mocks.circumstances.records[0]).toMatchObject({ reason: "not-valid", context: "Corrected an internal estimate." });
+    expect(mocks.circumstances.records[0]).toMatchObject({ reason: "extraordinary-event", context: "Corrected an internal estimate." });
     expect(mocks.circumstances.pending).toEqual([]);
     await user.click(screen.getByTestId("button-save-fee-table"));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

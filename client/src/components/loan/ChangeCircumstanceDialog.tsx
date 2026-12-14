@@ -1,7 +1,7 @@
 import { useRef, useState, type CSSProperties } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Loader2, X } from "lucide-react";
-import { CIRCUMSTANCE_REASONS, type CircumstanceReason, type CircumstanceRecord } from "@shared/fee-circumstances";
+import { CIRCUMSTANCE_REASONS, circumstanceReasonLabel, type CircumstanceReason, type CircumstanceRecord } from "@shared/fee-circumstances";
 import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { useLoanEditing } from "@/contexts/loan-application-context";
 import { RoadsDropdown } from "./RoadsDropdown";
@@ -121,7 +121,7 @@ export function ChangeCircumstanceDialog({ onClose, onSave, record, records, onS
             <div style={fieldStyle}>
               <span className="label-strong" style={{ lineHeight: "16px" }}>Reason</span>
               {record ? <p className="body-100" data-testid="text-circumstance-reason" style={{ margin: 0, overflowWrap: "anywhere" }}>
-                {CIRCUMSTANCE_REASONS.find(option => option.value === record.reason)?.label ?? record.reason}
+                {circumstanceReasonLabel(record.reason)}
               </p> : <div className="roads-circumstance-reason">
                 <RoadsDropdown value={reason} onChange={value => {
                   const selected = CIRCUMSTANCE_REASONS.find(option => option.value === value);
@@ -158,7 +158,7 @@ export function ChangeCircumstanceDialog({ onClose, onSave, record, records, onS
               </time>
             </div>}
             <p className="body-100" style={{ margin: 0, color: "var(--roads-text-secondary)", lineHeight: "20px" }}>
-              Selecting a reason alone does not establish TRID eligibility. Interest rate dependent charges apply only to rate-related fees.
+              Selecting a reason alone does not establish TRID eligibility. Interest rate dependent changes apply only to rate-related fees.
               {" "}Source: Regulation Z, 12 CFR 1026.19(e)(3)(iv)(A)–(F).
             </p>
             {error && <p role="alert" className="body-100" data-testid="text-circumstance-error"

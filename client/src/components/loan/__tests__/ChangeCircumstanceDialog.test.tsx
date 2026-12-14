@@ -11,11 +11,11 @@ describe("Change of circumstance dialog", () => {
     render(<ChangeCircumstanceDialog onSave={onSave} onClose={onClose} />);
     expect(screen.getByTestId("button-save-change-circumstance")).toBeDisabled();
     fireEvent.click(screen.getByLabelText("Reason"));
-    fireEvent.click(screen.getByRole("button", { name: "Not a valid change of circumstance" }));
+    fireEvent.click(screen.getByRole("button", { name: "Extraordinary event" }));
     fireEvent.change(screen.getByLabelText("Context"), { target: { value: "  Internal correction  " } });
     fireEvent.click(screen.getByTestId("button-save-change-circumstance"));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Network unavailable"));
-    expect(onSave).toHaveBeenCalledWith("not-valid", "Internal correction");
+    expect(onSave).toHaveBeenCalledWith("extraordinary-event", "Internal correction");
     expect(screen.getByLabelText("Context")).toHaveValue("  Internal correction  ");
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -25,10 +25,23 @@ describe("Change of circumstance dialog", () => {
       id: "record", savedAt: "2026-11-11T12:00:00.000Z", reason: "consumer-request",
       context: "Customer requested a change.", changes: [],
     }} />);
-    expect(screen.getByTestId("text-circumstance-reason")).toHaveTextContent("Revisions requested by the consumer");
+    expect(screen.getByTestId("text-circumstance-reason")).toHaveTextContent("Consumer Requested Changes");
     expect(screen.getByLabelText("Context")).toHaveAttribute("readonly");
     expect(screen.queryByTestId("button-save-change-circumstance")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Back to controls" }));
     expect(close).toHaveBeenCalledOnce();
+  });
+  it("offers only the current reasons and still labels records saved with a retired reason", () => {
+    render(<ChangeCircumstanceDialog onSave={vi.fn()} onClose={vi.fn()} />);
+    fireEvent.click(screen.getByLabelText("Reason"));
+    for (const label of ["Extraordinary event", "New information available", "Change in consumer's eligibility",
+      "Consumer Requested Changes", "Interest rate dependent changes", "Expiration of Loan Estimate",
+      "Delayed settlement/Construction Loan"]) expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Not a valid change of circumstance" })).not.toBeInTheDocument();
+    cleanup();
+    render(<ChangeCircumstanceDialog onClose={vi.fn()} record={{
+      id: "old", savedAt: "2026-11-11T12:00:00.000Z", reason: "not-valid", context: "Older record.", changes: [],
+    }} />);
+    expect(screen.getByTestId("text-circumstance-reason")).toHaveTextContent("Not a valid change of circumstance");
   });
 });
