@@ -31,15 +31,15 @@ function DeadlineCard({ kind, title, detail, action, onClick }: {
   return <section aria-label={kind.toUpperCase()} className="flex flex-col items-start" style={{
     flex: "1 1 0", minWidth: 0, overflowWrap: "anywhere", gap: "var(--roads-spacing-component-2xs)",
     padding: "var(--roads-spacing-component-xs) var(--roads-spacing-component-l)",
-    backgroundColor: `var(--roads-bg-${tone}-subtle)`, borderLeft: `var(--roads-spacing-component-2xs) solid ${accent}`,
+    backgroundColor: `var(--roads-bg-${tone}-subtle)`,
     borderRadius: "var(--roads-radius-2xs)", color: "var(--roads-text-primary)",
   }}>
     <h2 className="label-strong flex items-center" style={{ gap: "var(--roads-spacing-component-xs)" }} data-testid={`chip-${kind}-days`}>
       <Clock3 aria-hidden size={16} color={accent} className="shrink-0" />{title}
     </h2>
     <p className="body-200">{detail}</p>
-    <button type="button" className="body-200-strong mt-auto text-left underline" disabled={!onClick} onClick={onClick}
-      style={{ color: onClick ? "var(--roads-text-brand)" : "var(--roads-text-secondary)", cursor: onClick ? "pointer" : "default" }}>
+    <button type="button" className="body-200-strong mt-auto text-left" disabled={!onClick} onClick={onClick}
+      style={{ color: "var(--roads-text-brand)", cursor: onClick ? "pointer" : "default" }}>
       {action}
     </button>
   </section>;
