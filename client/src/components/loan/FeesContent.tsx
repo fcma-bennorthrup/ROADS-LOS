@@ -115,7 +115,11 @@ function CurrencyInput({
 
 export function FeesContent() {
   const [fees, setFees] = useLoanState<FeeRow[]>("fees", []);
-  const [circumstances, setCircumstances] = useLoanState<FeeCircumstances>(FEE_CIRCUMSTANCES_KEY, EMPTY_CIRCUMSTANCES);
+  const [circumstances, saveCircumstances] = useLoanState<FeeCircumstances>(FEE_CIRCUMSTANCES_KEY, EMPTY_CIRCUMSTANCES);
+  // The header can append a record while this editor remains mounted.
+  function setCircumstances(update: (current: FeeCircumstances) => FeeCircumstances) {
+    saveCircumstances(previous => update((applicationStore.document?.sections[FEE_CIRCUMSTANCES_KEY] as FeeCircumstances | undefined) ?? previous));
+  }
   const [reasonOpen, setReasonOpen] = useState(false);
   const [editingFee, setEditingFee] = useState<FeeRow | null>(null);
   const [feeType, setFeeType] = useState("");

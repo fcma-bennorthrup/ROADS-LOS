@@ -36,11 +36,11 @@ export function LoanDemoControls({ onViewCircumstances }: { onViewCircumstances?
       setError(cause instanceof Error ? cause.message : "Closing Disclosure viewing could not be saved.");
     } finally { setBusy(false); }
   }
-  async function changeDecisionMode(value: DecisionMode) {
+  async function changeDemoSetting(...[key, value]: ["decision-mode", DecisionMode] | ["trid-card-document", "le" | "cd"]) {
     if (!store.document || busy) return;
     setBusy(true); setError("");
     try {
-      store.write("decision-mode", value);
+      store.write(key, value);
       await store.flush();
     } catch (error) { setError((error as Error).message); }
     finally { setBusy(false); }
@@ -103,7 +103,7 @@ export function LoanDemoControls({ onViewCircumstances }: { onViewCircumstances?
     </div>
     {onViewCircumstances && <div className="min-w-0 h-64 flex flex-col gap-2 rounded border p-4 overflow-y-auto" data-testid="demo-circumstance-card">
       <h3 className="font-semibold">Change of circumstance</h3>
-      <p className="text-sm text-muted-foreground">Review the latest saved appraisal fee change reason.</p>
+      <p className="text-sm text-muted-foreground">Review saved changes of circumstance for this loan.</p>
       <Button className="mt-auto w-full h-auto whitespace-normal py-2" variant="secondary"
         disabled={busy || !store.document || store.pending > 0 || !!store.error ||
           !(feeCircumstancesSchema.safeParse(store.document?.sections[FEE_CIRCUMSTANCES_KEY]).data?.records.length)}
@@ -120,7 +120,7 @@ export function LoanDemoControls({ onViewCircumstances }: { onViewCircumstances?
           ["force-denial", "Force denial"],
         ] as const).map(([value, label]) => <label key={value} className="flex items-center gap-2">
           <input type="radio" name="loan-decision-mode" value={value}
-            checked={decisionMode(store.document) === value} onChange={() => void changeDecisionMode(value)} />
+            checked={decisionMode(store.document) === value} onChange={() => void changeDemoSetting("decision-mode", value)} />
           {label}
         </label>)}
       </fieldset>
@@ -145,6 +145,21 @@ export function LoanDemoControls({ onViewCircumstances }: { onViewCircumstances?
       <p className="text-sm text-muted-foreground">Fill in application data for the borrowers selected at Salesforce opportunity creation. Existing data is kept.</p>
       {blendMessage && <p className="text-sm text-muted-foreground">{blendMessage}</p>}
       {actionControl("blend", "New Blend Import")}
+    </div>
+    <div className="min-w-0 h-64 flex flex-col gap-2 rounded border p-4 overflow-y-auto" data-testid="demo-trid-document">
+      <h3 className="font-semibold">TRID card wording</h3>
+      <p className="text-sm text-muted-foreground">Choose which document the header says to redisclose. This does not change delivery requirements.</p>
+      <fieldset className="mt-auto flex flex-col gap-3 text-sm" disabled={busy || !store.document || store.pending > 0 || !!store.error}>
+        <legend className="sr-only">Document to show on the TRID card</legend>
+        {([['le', 'Loan Estimate'], ['cd', 'Closing Disclosure']] as const).map(([value, label]) => (
+          <label key={value} className="flex items-center gap-2">
+            <input type="radio" name="trid-card-document" value={value}
+              checked={(store.document?.sections["trid-card-document"] ?? "le") === value}
+              onChange={() => void changeDemoSetting("trid-card-document", value)} />
+            {label}
+          </label>
+        ))}
+      </fieldset>
     </div>
     <div className="min-w-0 h-64 flex flex-col gap-2 rounded border p-4 overflow-y-auto" data-testid="demo-trid-card">
       <h3 className="font-semibold">TRID application</h3>

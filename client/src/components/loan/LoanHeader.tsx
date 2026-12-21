@@ -10,6 +10,7 @@ import {
   Slash,
 } from "lucide-react";
 import { BreadcrumbBar } from "@/components/AppHeader";
+import { LoanDeadlineCards } from "./LoanDeadlineCards";
 import { ChecklistPanel } from "@/components/loan/ChecklistPanel";
 import { useActivityPanel } from "@/contexts/loan-activity-context";
 import { useChecklist } from "@/contexts/checklist-context";
@@ -68,8 +69,6 @@ export function LoanHeader({
   borrowerName = "Richard Jamerson",
   amount = "$150,000.00",
   applicationType = "Joint Credit Application",
-  ecoaDaysRemaining = 14,
-  tridDaysRemaining = 3,
   activeTab = "Summary",
   onTabChange,
 }: LoanHeaderProps) {
@@ -103,18 +102,19 @@ export function LoanHeader({
       >
         <BreadcrumbBar loanNumber={loanNumber} activityPanelOpen={activityPanelOpen} toggleActivityPanel={toggleActivityPanel} />
         <StageStepper key={`${app?.loan.id ?? loanNumber}:${app?.generation ?? 0}`} />
-        <HeaderTextBlock
-          loanType={loanType}
-          loanNumber={loanNumber}
-          cifNumber={cifNumber}
-          borrowerName={borrowerName}
-          amount={amount}
-          applicationType={app ? app.businessRules?.jointCredit?.showChip ? "Joint Credit Application" : "" : applicationType}
-          ecoaDaysRemaining={ecoaDaysRemaining}
-          showEcoaDaysRemaining={app ? app.businessRules?.ecoa?.status === "required" : true}
-          tridDaysRemaining={tridDaysRemaining}
-          showTridDaysRemaining={showTridDaysRemaining}
-        />
+        <div className="flex flex-wrap items-center justify-between" style={{ padding: "0 var(--roads-spacing-component-xl)", gap: "var(--roads-spacing-component-l)" }}>
+          <HeaderTextBlock
+            loanType={loanType}
+            loanNumber={loanNumber}
+            cifNumber={cifNumber}
+            borrowerName={borrowerName}
+            amount={amount}
+            applicationType={app ? app.businessRules?.jointCredit?.showChip ? "Joint Credit Application" : "" : applicationType}
+          />
+          <LoanDeadlineCards key={`${loanId}:${app?.generation}`} app={app}
+            showEcoa={app ? app.businessRules?.ecoa?.status === "required" : true}
+            showTrid={showTridDaysRemaining} />
+        </div>
         {withdrawn && <div role="status" data-testid="withdrawn-notice"
           className="flex items-start"
           style={{ margin: "0 24px", padding: "12px 16px", gap: 12,
@@ -236,10 +236,6 @@ interface HeaderTextBlockProps {
   borrowerName: string;
   amount: string;
   applicationType: string;
-  ecoaDaysRemaining: number;
-  showEcoaDaysRemaining: boolean;
-  tridDaysRemaining: number;
-  showTridDaysRemaining: boolean;
 }
 
 function HeaderTextBlock({
@@ -249,15 +245,11 @@ function HeaderTextBlock({
   borrowerName,
   amount,
   applicationType,
-  ecoaDaysRemaining,
-  showEcoaDaysRemaining,
-  tridDaysRemaining,
-  showTridDaysRemaining,
 }: HeaderTextBlockProps) {
   return (
     <div
       className="flex flex-col"
-      style={{ padding: "0 24px", gap: "var(--roads-spacing-component-3xs)" }}
+      style={{ minWidth: 0, overflowWrap: "anywhere", gap: "var(--roads-spacing-component-3xs)" }}
     >
       <div className="flex items-center flex-wrap caption-100" style={{ color: "var(--roads-text-primary)", gap: "var(--roads-spacing-component-2xs)" }} data-testid="text-loan-metadata">
         <span>SLP</span>
@@ -297,38 +289,6 @@ function HeaderTextBlock({
         >
           {applicationType}
         </span>}
-
-        <span style={{ color: "var(--roads-border-subtle)", height: "24px", display: "inline-flex", alignItems: "center" }}>|</span>
-
-        {showEcoaDaysRemaining && <span
-          className="body-200-strong inline-flex items-center"
-          style={{
-            backgroundColor: "var(--roads-bg-warning-subtle)",
-            color: "var(--roads-text-warning)",
-            height: "20px",
-            padding: "0 var(--roads-spacing-component-xs)",
-            borderRadius: "var(--roads-radius-2xs)",
-          }}
-          data-testid="chip-ecoa-days"
-        >
-          30 ECOA days remaining
-        </span>}
-
-        {showTridDaysRemaining && (
-          <span
-            className="body-200-strong inline-flex items-center"
-            style={{
-              backgroundColor: "var(--roads-bg-error-subtle)",
-              color: "var(--roads-text-error)",
-              height: "20px",
-              padding: "0 var(--roads-spacing-component-xs)",
-              borderRadius: "var(--roads-radius-2xs)",
-            }}
-            data-testid="chip-trid-days"
-          >
-            TRID day 0
-          </span>
-        )}
       </div>
     </div>
   );

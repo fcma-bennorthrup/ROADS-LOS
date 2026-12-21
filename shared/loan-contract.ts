@@ -51,6 +51,7 @@ export const sectionSchemas: Record<string, z.ZodTypeAny> = {
   "origination-fee-initialized": z.boolean(),
   "credit-pulled": z.boolean(), "appraisal-split": z.boolean(),
   "credit-frozen": z.boolean(),
+  "trid-card-document": z.enum(["le", "cd"]),
   // Accept the retired value in existing documents; decisionMode maps it to approval.
   "decision-mode": z.enum(["force-approval", "force-denial", "real-ede"]),
   "decision-outcome": z.enum(["approved", "denied"]).nullable(),

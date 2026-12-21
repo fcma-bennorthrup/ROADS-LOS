@@ -57,8 +57,11 @@ property value (purchase price may stand in if such a field exists). Delivering 
 Estimate satisfies TRID; generating one does not. Do not present prototype logic as
 regulatory compliance or invent a business-day deadline policy.
 
-The user explicitly scoped TRID day tracking out of this prototype and approved
-the fixed chip label “TRID day 0”.
+Use calendar days for prototype header clocks, counting TRID from day zero and ECOA down from 30. The ECOA decision date is the trigger date plus 30 days.
+
+**Why:** The user superseded the fixed chip labels and explicitly chose a wording-only TRID document selector, not a change to delivery requirements.
+
+**How to apply:** Keep Loan Estimate delivery as the satisfaction rule even when the card says Closing Disclosure. Header Change of Circumstance entries are standalone history, not fee edits or new TRID triggers.
 
 After TRID satisfaction, demo controls offer separate input reset and manual trigger actions.
 Reset clears the six TRID application inputs; manual trigger preserves them and reopens the estimate cycle.
@@ -66,10 +69,6 @@ Reset clears the six TRID application inputs; manual trigger preserves them and 
 **Why:** The user explicitly chose clearing application inputs rather than only estimate progress.
 
 **How to apply:** Keep unrelated tasks intact and require a new Loan Estimate generation/delivery after a manual trigger.
-
-**Why:** This prototype will not explore TRID day calculations.
-
-**How to apply:** Keep the label fixed; retain the existing trigger/delivery behavior.
 
 TRID also triggers again when a rate lock is updated. The Loan Estimate checklist
 must consume both TRID triggers, rather than starting from decision-letter delivery.
@@ -82,14 +81,11 @@ a confirmed rate-lock update, and require generation and delivery of the new
 estimate to satisfy the reopened cycle.
 
 ECOA starts when Blend imports a complete application in this prototype.
-Show the fixed label “30 ECOA days remaining” until a credit decision is rendered,
-the decision letter is generated, and that letter is delivered.
+Keep ECOA visible until a credit decision is rendered, the decision letter is generated, and that letter is delivered.
 
-**Why:** The user chose Blend import as the prototype completeness signal and
-explicitly requested a hard-coded clock.
+**Why:** The user chose Blend import as the prototype completeness signal.
 
-**How to apply:** Require all three saved actions to hide ECOA. Do not add an
-elapsed-day calculation or a separate application-completeness workflow.
+**How to apply:** Require all three saved actions to hide ECOA, not just expiry of the countdown.
 
 Salesforce creation offers one or two borrowers; in-loan Blend import must use that count without a selector. Show the joint-credit
 application chip for the two-borrower application and omit it for one borrower.
