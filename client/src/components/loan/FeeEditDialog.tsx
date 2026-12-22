@@ -160,7 +160,7 @@ export function FeeEditDialog({ fee, onSave, onClose }: {
           }}>
             <button type="button" disabled={saving} onClick={close} className="label-strong" data-testid="button-cancel-edit-fee"
               style={{ ...buttonStyle, background: "transparent", color: "var(--roads-text-primary)" }}>Cancel</button>
-            <button type="submit" disabled={saving} className="label-strong" data-testid="button-save-edit-fee"
+            <button type="submit" disabled={saving} className="roads-primary-action label-strong" data-testid="button-save-edit-fee"
               style={{ ...buttonStyle, background: "var(--roads-bg-action)", color: "var(--roads-text-reverse)" }}>
               {saving ? "Saving…" : "Save"}
             </button>

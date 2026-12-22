@@ -271,7 +271,7 @@ export function DecisioningSummaryContent({
           <button
             onClick={handlePullCredit}
             disabled={pullingCredit}
-            className="body-200-strong whitespace-nowrap"
+            className="roads-primary-action body-200-strong whitespace-nowrap"
             style={{
               backgroundColor: pullingCredit ? "var(--roads-bg-action-disabled)" : "var(--roads-bg-action)",
               color: "var(--roads-text-reverse)",

@@ -207,7 +207,7 @@ function DocumentSectionPresentation({
               progress.generate();
             }}
             aria-disabled={generationDisabled}
-            className="label-strong"
+            className="roads-primary-action label-strong"
             style={{
               backgroundColor: "var(--roads-bg-action)",
               color: "var(--roads-text-reverse)",

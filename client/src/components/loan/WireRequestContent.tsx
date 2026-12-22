@@ -30,7 +30,7 @@ export function WireRequestContent() {
   }
   return <section className="loan-layout-subhead" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "var(--roads-spacing-component-l)" }} data-testid="wire-request">
     <h2 className="headline-200" style={{ color: "var(--roads-text-primary)" }}>Wire Request</h2>
-    <button type="button" className="loan-layout-section-content body-200-strong" onClick={() => void submit()} disabled={saving || !!request}
+    <button type="button" className="roads-primary-action loan-layout-section-content body-200-strong" onClick={() => void submit()} disabled={saving || !!request}
       data-testid="button-wire-request"
       style={{ backgroundColor: "var(--roads-bg-action)", color: "var(--roads-text-reverse)",
         border: "1px solid var(--roads-bg-action)", borderRadius: "var(--roads-radius-2xs)",

@@ -172,7 +172,7 @@ export function ChangeCircumstanceDialog({ onClose, onSave, record, records, onS
               style={{ ...buttonStyle, background: "transparent", color: "var(--roads-text-primary)" }}>
               {readOnly ? "Back to controls" : "Cancel"}
             </button>
-            {!readOnly && <button type="submit" disabled={saving || !valid || !onSave} className="label-strong"
+            {!readOnly && <button type="submit" disabled={saving || !valid || !onSave} className="roads-primary-action label-strong"
               data-testid="button-save-change-circumstance"
               style={{
                 ...buttonStyle, background: "var(--roads-bg-action)", color: "var(--roads-text-reverse)",

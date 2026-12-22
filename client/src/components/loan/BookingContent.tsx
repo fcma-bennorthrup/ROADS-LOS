@@ -72,7 +72,7 @@ export function BookingContent() {
           <button
             onClick={handleBookLoan}
             aria-disabled={bookingState === "booking"}
-            className="label-strong"
+            className="roads-primary-action label-strong"
             style={{
               backgroundColor: "var(--roads-bg-action)",
               color: "var(--roads-text-reverse)",

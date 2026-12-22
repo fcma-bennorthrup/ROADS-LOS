@@ -144,7 +144,7 @@ function EditControls({
           </button>
           <button
             disabled={busy} onClick={onSave}
-            className="body-200-strong"
+            className="roads-primary-action body-200-strong"
             style={{
               backgroundColor: "var(--roads-bg-action)",
               color: "var(--roads-text-reverse)",
@@ -824,7 +824,7 @@ function CollateralEditor({
             <button
               onClick={handleSplitAppraisal}
               disabled={isSplit || !!replacement}
-              className="body-200-strong"
+              className="roads-primary-action body-200-strong"
               style={{
                 backgroundColor: isSplit ? "var(--roads-bg-action-disabled)" : "var(--roads-bg-action)",
                 color: "var(--roads-text-reverse)",

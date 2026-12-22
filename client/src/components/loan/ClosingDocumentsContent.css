@@ -100,7 +100,7 @@
 .closing-documents-button-primary:disabled {
   border-color: var(--roads-bg-action-disabled);
   background: var(--roads-bg-action-disabled);
-  color: var(--roads-text-disabled);
+  color: var(--roads-text-reverse);
 }
 
 .closing-disclosure-feedback:empty {

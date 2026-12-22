@@ -206,7 +206,7 @@ export function StageStepper() {
                 onClick: () => { void move(index === 0 ? -1 : 1); },
               } : {})}
               aria-current={isActive ? "step" : undefined}
-              className="flex items-center justify-center w-full h-full caption-100-strong"
+              className="roads-stage flex items-center justify-center w-full h-full caption-100-strong"
               style={{
                 backgroundColor: bgColor,
                 color: textColor,

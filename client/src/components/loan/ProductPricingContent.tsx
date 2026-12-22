@@ -321,7 +321,7 @@ export function ProductPricingContent({
         <div className="flex justify-end" style={{ gap: "var(--roads-spacing-component-xs)" }}>
           <button
             onClick={() => handleLockModalOpenChange(true)}
-            className="body-200-strong whitespace-nowrap"
+            className="roads-primary-action body-200-strong whitespace-nowrap"
             style={{
               backgroundColor: "var(--roads-bg-action)",
               color: "var(--roads-text-reverse)",

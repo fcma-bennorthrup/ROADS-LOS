@@ -21,3 +21,20 @@ it("switches value color, not the field label, when entering edit mode", () => {
   view.rerender(field(true));
   expect(screen.getByRole("textbox").style.color).toBe("var(--roads-text-primary)");
 });
+
+it("preserves reverse text for disabled primary buttons and active stages only", () => {
+  const css = readFileSync("client/src/styles/disabled-text.css", "utf8");
+  render(<>
+    <style>{css}</style>
+    <button disabled aria-disabled="true" className="roads-stage" style={{ color: "var(--roads-text-reverse)" }}><span>Active stage</span></button>
+    <button disabled className="closing-documents-button-primary">Generate</button>
+    <button aria-disabled="true" className="roads-primary-action"><span>Save</span></button>
+    <button disabled className="pipeline-button pipeline-secondary">Cancel</button>
+  </>);
+  for (const name of ["Active stage", "Generate", "Save"]) {
+    const button = screen.getByRole("button", { name });
+    expect(getComputedStyle(button).color).toBe("var(--roads-text-reverse)");
+    expect(getComputedStyle(screen.getByText(name)).color).not.toBe("var(--roads-text-disabled)");
+  }
+  expect(getComputedStyle(screen.getByText("Cancel")).color).toBe("var(--roads-text-disabled)");
+});

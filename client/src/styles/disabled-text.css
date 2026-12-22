@@ -1,9 +1,10 @@
+/* Stage controls keep their status colors even when navigation is disabled. */
 /* Apply the Almanac color at full strength, including controls disabled by
    fieldsets. Override local inline colors and opacity utilities, not labels
    above fields or unrelated secondary/tertiary text. */
-:is(button, input, select, textarea, option, optgroup):disabled,
+:is(button, input, select, textarea, option, optgroup):disabled:not(.roads-stage),
 :is(input, textarea)[readonly],
-[aria-disabled="true"],
+[aria-disabled="true"]:not(.roads-stage),
 [aria-readonly="true"],
 :is([role="option"], [role="menuitem"], [role="button"])[data-disabled]:not([data-disabled="false"]),
 label:has(> input:is([type="radio"], [type="checkbox"]):disabled),
@@ -12,8 +13,12 @@ label:has(> input:is([type="radio"], [type="checkbox"]):disabled),
   opacity: 1 !important;
 }
 
-/* Buttons may have their own nested, explicitly colored text. */
-:is(button:disabled, [aria-disabled="true"]) :is(span, strong, p),
+/* Button labels follow their button even if a span has an explicit color. */
+button:is(:disabled, [aria-disabled="true"]):not(.roads-stage) :is(span, strong, p) {
+  color: inherit !important;
+}
+
+[aria-disabled="true"]:not(button) :is(span, strong, p),
 label:has(> input:is([type="radio"], [type="checkbox"]):disabled) > span {
   color: var(--roads-text-disabled) !important;
 }
@@ -26,4 +31,10 @@ select:disabled {
 :is(input, textarea):is(:disabled, [readonly])::placeholder {
   color: var(--roads-text-disabled) !important;
   opacity: 1;
+}
+
+/* Filled primary actions retain reverse text, including nested labels. */
+button:is(.roads-primary-action, .closing-documents-button-primary, .closing-borrower-save,
+  .pipeline-button, .contacts-primary, .loan-team-close, .bg-primary.text-primary-foreground):not(.pipeline-secondary):is(:disabled, [aria-disabled="true"]) {
+  color: var(--roads-text-reverse) !important;
 }
