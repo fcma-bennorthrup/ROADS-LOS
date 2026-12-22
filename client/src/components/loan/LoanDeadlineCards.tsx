@@ -91,7 +91,7 @@ export function LoanDeadlineCards({ app, showTrid, showEcoa }: {
   }
 
   return <>
-    {(showEcoa || showTrid) && <div className="flex flex-wrap" style={{ gap: "var(--roads-spacing-component-m)", width: showEcoa && showTrid ? 652 : 320, maxWidth: "100%" }}>
+    {(showEcoa || showTrid) && <div className="flex flex-wrap ml-auto" style={{ gap: "var(--roads-spacing-component-m)", width: showEcoa && showTrid ? 652 : 320, maxWidth: "100%" }}>
       {showEcoa && <DeadlineCard kind="ecoa" title={`${remaining} ECOA ${remaining === 1 ? "day" : "days"} remaining`}
         detail={`Decision needed by ${isValid(due) ? format(due, "MMM d, yyyy") : "—"}`} onGenerate={() => openWorkflow("decisioning")} action="Generate NOIA" />}
       {showTrid && <DeadlineCard kind="trid" title={`TRID day ${day}`}
