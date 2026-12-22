@@ -29,3 +29,9 @@ it("updates while open and hides on satisfaction or reset", () => {
   view.rerender(<PipelineTridChip loan={loan("not-triggered", "")} />);
   expect(view.container).toBeEmptyDOMElement();
 });
+it("keeps a fixed day zero on a later date", () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 10, 19));
+  render(<PipelineTridChip loan={{ ...loan(), tridFixedDay: 0 }} />);
+  expect(screen.getByText("Day 0")).toHaveClass("pipeline-trid-initial");
+});

@@ -28,6 +28,8 @@ it("projects additive Operations eligibility through trigger, satisfaction and r
   app.sections["closing-details"] = { closingDate: "" };
   expect(pipelineView(app).closingDate).toBe("");
   const triggered = applyTridDemoAction(app, "trid-manual");
+  triggered.sections["trid-fixed-day"] = 0;
+  expect(pipelineView(triggered).tridFixedDay).toBe(0);
   expect(pipelineView(triggered).operationsEligible).toBe(true);
   expect(pipelineView(triggered).tridStatus).toBe("required");
   expect(pipelineView(triggered).tridTriggeredAt).toBe(triggered.businessRules?.trid.triggeredAt);
@@ -41,6 +43,7 @@ it("projects additive Operations eligibility through trigger, satisfaction and r
   triggered.sections.withdrawal = { acknowledged: true };
   expect(pipelineView(triggered).operationsEligible).toBe(true);
   const reset = pipelineView(applyTridDemoAction(triggered, "trid-reset"));
+  expect(reset.tridFixedDay).toBeUndefined();
   expect(reset.operationsEligible).toBe(false);
   expect(queueLoans([reset], "Operations")).toEqual([]);
   expect(queueLoans([reset], "Sales Support")).toEqual([reset]);

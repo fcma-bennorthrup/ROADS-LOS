@@ -38,6 +38,37 @@ describe("Loan deadline cards", () => {
     }
   });
   it("reserves neutral for NOIA", () => expect(ecoaLevel("NOIA")).toBe("neutral"));
+  it("holds independent day choices across midnight and reopening until Automatic", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 21, 23, 59, 59));
+    const app = setup();
+    const original = JSON.stringify(app.businessRules);
+    const cards = () => <LoanDeadlineCards app={app} showEcoa showTrid />;
+    const view = render(cards());
+    const choose = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), {target: {value}});
+    choose("Set ECOA days remaining", "3");
+    choose("Set TRID day", "0");
+    view.rerender(cards());
+    expect(screen.getByText("Decision needed by Dec 24, 2026")).toBeVisible();
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.getByText("3 ECOA days remaining")).toBeVisible();
+    expect(screen.getByText("TRID day 0")).toBeVisible();
+    choose("Set TRID day", "4");
+    view.unmount();
+    const reopened = render(cards());
+    expect(screen.getByText("TRID day 4")).toBeVisible();
+    expect(screen.getByText("Decision needed by Dec 25, 2026")).toBeVisible();
+    choose("Set TRID day", "");
+    choose("Set ECOA days remaining", "");
+    reopened.rerender(cards());
+    expect(screen.getByText("TRID day 1")).toBeVisible();
+    expect(screen.getByText("29 ECOA days remaining")).toBeVisible();
+    expect(JSON.stringify(app.businessRules)).toBe(original);
+  });
+  it.each(["ecoa-fixed-day", "trid-fixed-day"])("validates %s", key => {
+    for (const value of [0, 30, null]) expect(sectionSchemas[key].safeParse(value).success).toBe(true);
+    for (const value of [-1, 31, 0.5, "2"]) expect(sectionSchemas[key].safeParse(value).success).toBe(false);
+  });
   it("shows only one text action per deadline", () => {
     render(<LoanDeadlineCards app={setup()} showEcoa showTrid />);
     expect(screen.getAllByRole("button").map(button => button.textContent)).toEqual([

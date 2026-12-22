@@ -6,6 +6,7 @@ import { RATE_LOCK_TRID_VERSION } from "./trid";
 /** Explicit demo overrides; neither action changes unrelated task outputs. */
 export function applyTridDemoAction(current: LoanApplication, action: "trid-reset" | "trid-manual"): LoanApplication {
   const sections = structuredClone(current.sections);
+  delete sections["trid-fixed-day"];
   const key = `storage:loan-checklist-statuses:${current.loan.id}`;
   const checklist = JSON.parse(String(sections[key] ?? "{}"));
   checklist["Loan Estimate"] = ["not-started", "not-started"];

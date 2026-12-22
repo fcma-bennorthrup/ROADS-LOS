@@ -19,7 +19,7 @@ export function PipelineTridChip({ loan }: { loan: PipelineLoan }) {
     return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
   }, []);
   if (loan.tridStatus !== "required" || !loan.tridTriggeredAt) return null;
-  const day = tridCalendarDay(loan.tridTriggeredAt, now);
+  const day = loan.tridFixedDay ?? tridCalendarDay(loan.tridTriggeredAt, now);
   if (day === null) return null;
   return <span className={`pipeline-trid-chip caption-100-strong pipeline-trid-${tridLevel(day)}`}
     aria-label={`TRID day ${day}`}>Day {day}</span>;

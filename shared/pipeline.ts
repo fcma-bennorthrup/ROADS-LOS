@@ -17,6 +17,7 @@ export interface PipelineLoan {
   operationsTeam?: OperationsTeam;
   salesSupportTeam?: SalesSupportTeam;
   closingDate?: string;
+  tridFixedDay?: number;
   tridTriggeredAt?: string | null;
   tridStatus?: "not-triggered" | "required" | "satisfied";
   decision?: string;
@@ -52,6 +53,7 @@ export function pipelineView(document: LoanApplication): PipelineLoan {
     operationsTeam: team.success ? team.data : undefined,
     salesSupportTeam: support.success ? support.data : undefined,
     closingDate: typeof closing?.closingDate === "string" ? closing.closingDate : undefined,
+    tridFixedDay: typeof document.sections["trid-fixed-day"] === "number" ? document.sections["trid-fixed-day"] : undefined,
     tridTriggeredAt: document.businessRules?.trid.triggeredAt,
     tridStatus: document.businessRules?.trid.status,
     decision: outcome === "approved" ? "Approved" : outcome === "denied" ? "Denied"

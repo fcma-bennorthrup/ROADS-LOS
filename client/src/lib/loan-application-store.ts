@@ -65,7 +65,7 @@ export const applicationStore = {
       const stageChanged = document?.loan.stage !== next.loan.stage;
       document = { ...next, sections: { ...next.sections, ...document.sections } };
       queryClient.setQueryData(["/api/loans", loanId], applicationView(document));
-      if (stageChanged) void queryClient.invalidateQueries({ queryKey: ["/api/loans"], exact: true });
+      if (stageChanged || key === "trid-fixed-day") void queryClient.invalidateQueries({ queryKey: ["/api/loans"], exact: true });
     }).catch(error => { if (epoch === installedEpoch) failure = error.message; }).finally(() => { pending--; notify(); });
   },
   replaceCollateral(replacement: Replacement) {

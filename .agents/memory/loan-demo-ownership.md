@@ -19,3 +19,7 @@ Blend imports must not populate liabilities; those come from the simulated credi
 **Why:** The user clarified that liabilities do not come from Blend and must belong to their respective borrowers, not appear together on every tab.
 
 **How to apply:** Keep credit accounts borrower-owned and preserve other borrowers' records during balance-sheet edits. For compatibility, legacy unassigned balance-sheet rows display under the first borrower rather than being duplicated across tabs.
+
+Keep the ECOA and TRID clock controls hidden in the existing icons, with no visible dropdown affordance.
+
+**Why:** The user requested a hidden demo feature and selected “Save and stay fixed” for each loan, not a change to regulatory trigger dates.

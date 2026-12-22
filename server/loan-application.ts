@@ -261,8 +261,10 @@ export function registerLoanApplicationRoutes(app: Express) {
       const history = [...(current.changeLog ?? []),
         ...changesForSave(section, previous, value, revision + 1)];
       const savedSnapshot = { ...current, sections: { ...current.sections, [section]: value } };
-      const businessRules = evaluateLoanRules(savedSnapshot);
-      const stage = stageAfterSavedProgress(savedSnapshot);
+      // A display-only clock selection is not loan progress.
+      const clockSetting = section === "ecoa-fixed-day" || section === "trid-fixed-day";
+      const businessRules = clockSetting && current.businessRules ? current.businessRules : evaluateLoanRules(savedSnapshot);
+      const stage = clockSetting ? current.loan.stage : stageAfterSavedProgress(savedSnapshot);
       const result = await pool.query(
         `UPDATE prototype_loan_applications SET document =
          jsonb_set(jsonb_set(jsonb_set(jsonb_set(jsonb_set(jsonb_set(document, '{loan,stage}', to_jsonb($8::text)), ARRAY['sections',$2], $3::jsonb), '{revision}', to_jsonb($5::int + 1)), '{changeLog}', $6::jsonb), '{businessRules}', $7::jsonb),
