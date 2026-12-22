@@ -102,9 +102,10 @@ function EditControls({
         onConfirm={onReplace}
         trigger={
           <button type="button" className="body-200-strong" disabled={busy} style={{
-            backgroundColor: "var(--roads-bg-primary)", border: "1px solid var(--roads-border-dark)",
+            backgroundColor: busy ? "var(--roads-bg-error-disabled)" : "var(--roads-bg-error)",
+            border: "1px solid transparent",
             borderRadius: "var(--roads-radius-2xs)", padding: "var(--roads-spacing-component-3xs) var(--roads-spacing-component-xs)",
-            color: "var(--roads-text-primary)",
+            color: "var(--roads-text-reverse)",
           }}>Change collateral</button>
         }
       />}
