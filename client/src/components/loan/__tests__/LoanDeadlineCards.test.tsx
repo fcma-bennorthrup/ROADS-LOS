@@ -49,7 +49,7 @@ describe("Loan deadline cards", () => {
     choose("Set ECOA days remaining", "3");
     choose("Set TRID day", "0");
     view.rerender(cards());
-    expect(screen.getByText("Decision needed by Dec 24, 2026")).toBeVisible();
+    expect(screen.getByText("Decision by 12/24/2026")).toBeVisible();
     act(() => vi.advanceTimersByTime(1000));
     expect(screen.getByText("3 ECOA days remaining")).toBeVisible();
     expect(screen.getByText("TRID day 0")).toBeVisible();
@@ -57,7 +57,7 @@ describe("Loan deadline cards", () => {
     view.unmount();
     const reopened = render(cards());
     expect(screen.getByText("TRID day 4")).toBeVisible();
-    expect(screen.getByText("Decision needed by Dec 25, 2026")).toBeVisible();
+    expect(screen.getByText("Decision by 12/25/2026")).toBeVisible();
     choose("Set TRID day", "");
     choose("Set ECOA days remaining", "");
     reopened.rerender(cards());
@@ -84,7 +84,7 @@ describe("Loan deadline cards", () => {
     act(() => vi.advanceTimersByTime(1000));
     expect(screen.getByText("29 ECOA days remaining")).toBeVisible();
     expect(screen.getByText("TRID day 1")).toBeVisible();
-    expect(screen.getByText("Decision needed by Jan 20, 2027")).toBeVisible();
+    expect(screen.getByText("Decision by 01/20/2027")).toBeVisible();
   });
   it("changes only the card wording from admin", async () => {
     const app = setup();

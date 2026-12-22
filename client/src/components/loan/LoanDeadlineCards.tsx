@@ -104,7 +104,7 @@ export function LoanDeadlineCards({ app, showTrid, showEcoa }: {
     {(showEcoa || showTrid) && <div className="flex flex-col ml-auto" style={{ gap: "var(--roads-spacing-component-xs)", width: "max-content", maxWidth: "100%" }}>
       {showEcoa && <DeadlineCard kind="ecoa" fixedDay={fixedEcoa ?? undefined} onPick={value => pick("ecoa", value)}
         level={ecoaLevel(remaining)} title={`${remaining} ECOA ${remaining === 1 ? "day" : "days"} remaining`}
-        detail={`Decision needed by ${isValid(due) ? format(due, "MMM d, yyyy") : "—"}`} action="Generate NOIA" />}
+        detail={`Decision by ${isValid(due) ? format(due, "MM/dd/yyyy") : "—"}`} action="Generate NOIA" />}
       {showTrid && <DeadlineCard kind="trid" fixedDay={fixedTrid ?? undefined} onPick={value => pick("trid", value)}
         level={tridLevel(day)} title={`TRID day ${day}`}
         detail={app?.sections["trid-card-document"] === "cd" ? "Redisclose Closing Disclosure" : "Redisclose Loan Estimate"}
