@@ -6,6 +6,7 @@ import { deterministicRandom } from "../../shared/loan-events/random";
 import { withOriginationFee } from "../../shared/business-rules/origination-fee";
 const db = vi.hoisted(() => ({ query: vi.fn(), connect: vi.fn(), release: vi.fn() }));
 vi.mock("pg", () => ({ default: { Pool: class {
+  on = vi.fn();
   query = db.query;
   connect = db.connect;
 } } }));

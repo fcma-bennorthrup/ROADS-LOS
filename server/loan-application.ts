@@ -1,5 +1,6 @@
 import type { Express, Response } from "express";
-import pg from "pg";
+import type pg from "pg";
+import { createPool } from "./create-pool";
 import { z } from "zod";
 import { storage } from "./storage";
 import { applicationView, type LoanApplication } from "../shared/loan-application";
@@ -22,7 +23,7 @@ import { pipelineView } from "../shared/pipeline";
 import { isCreditFrozen, CREDIT_FROZEN_MESSAGE } from "../shared/business-rules/credit-freeze";
 import { assertLoanDocument, LoanContractError, LOAN_DOCUMENT_VERSION, sectionSchemas } from "../shared/loan-contract";
 
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const pool = createPool();
 function loanFailure(res: Response, error: unknown, fallback: string) {
   res.status(error instanceof LoanContractError ? 409 : 503)
     .json({ error: error instanceof LoanContractError ? error.message : fallback });
