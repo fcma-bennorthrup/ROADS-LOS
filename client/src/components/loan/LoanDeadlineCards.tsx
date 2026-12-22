@@ -1,3 +1,4 @@
+import { useLocation } from "wouter";
 import { useEffect, useState } from "react";
 import { addDays, differenceInCalendarDays, format, isValid, parseISO, startOfTomorrow } from "date-fns";
 import { Clock3 } from "lucide-react";
@@ -23,13 +24,27 @@ function useToday() {
   return today;
 }
 
-function DeadlineCard({ kind, title, detail, action, onClick }: {
-  kind: "trid" | "ecoa"; title: string; detail: string; action: string; onClick?: () => void;
+function SmallButton({ primary, children, onClick }: {
+  primary?: boolean; children: string; onClick?: () => void;
+}) {
+  return <button type="button" className="body-200-strong" disabled={!onClick} onClick={onClick}
+    style={{
+      minHeight: 24, padding: "0 var(--roads-spacing-component-xs)",
+      borderRadius: "var(--roads-radius-2xs)",
+      backgroundColor: primary ? "var(--roads-bg-action)" : "var(--roads-bg-primary)",
+      border: primary ? "none" : "1px solid var(--roads-border-dark)",
+      color: primary ? "var(--roads-text-reverse)" : onClick ? "var(--roads-text-primary)" : "var(--roads-text-tertiary)",
+      cursor: onClick ? "pointer" : "default",
+    }}>{children}</button>;
+}
+
+function DeadlineCard({ kind, title, detail, onGenerate, action, onClick }: {
+  kind: "trid" | "ecoa"; title: string; detail: string; onGenerate: () => void; action: string; onClick?: () => void;
 }) {
   const tone = kind === "trid" ? "error" : "warning";
   const accent = `var(--roads-text-${tone})`;
   return <section aria-label={kind.toUpperCase()} className="flex flex-col items-start" style={{
-    flex: "1 1 0", minWidth: 0, overflowWrap: "anywhere", gap: "var(--roads-spacing-component-2xs)",
+    flex: "1 1 320px", minWidth: 0, overflowWrap: "anywhere", gap: "var(--roads-spacing-component-2xs)",
     padding: "var(--roads-spacing-component-xs) var(--roads-spacing-component-l)",
     backgroundColor: `var(--roads-bg-${tone}-subtle)`,
     borderRadius: "var(--roads-radius-2xs)", color: "var(--roads-text-primary)",
@@ -38,16 +53,20 @@ function DeadlineCard({ kind, title, detail, action, onClick }: {
       <Clock3 aria-hidden size={16} color={accent} className="shrink-0" />{title}
     </h2>
     <p className="body-200">{detail}</p>
-    <button type="button" className="body-200-strong mt-auto text-left" disabled={!onClick} onClick={onClick}
-      style={{ color: "var(--roads-text-brand)", cursor: onClick ? "pointer" : "default" }}>
-      {action}
-    </button>
+    <div className="flex flex-wrap mt-auto" style={{ gap: "var(--roads-spacing-component-xs)", paddingTop: "var(--roads-spacing-component-2xs)" }}>
+      <SmallButton primary onClick={onGenerate}>{kind === "ecoa" ? "Generate Decision" : "Generate Disclosure"}</SmallButton>
+      <SmallButton onClick={onClick}>{action}</SmallButton>
+    </div>
   </section>;
 }
 
 export function LoanDeadlineCards({ app, showTrid, showEcoa }: {
   app: LoanApplication | null; showTrid: boolean; showEcoa: boolean;
 }) {
+  const [, navigate] = useLocation();
+  function openWorkflow(page: "decisioning" | "documents") {
+    if (app) navigate(`~/loans/${app.loan.id}/${page}`, { state: { deadlinePage: page } });
+  }
   const today = useToday();
   const [open, setOpen] = useState(false);
   const ecoa = parseISO(app?.businessRules?.ecoa?.triggeredAt ?? "");
@@ -72,12 +91,12 @@ export function LoanDeadlineCards({ app, showTrid, showEcoa }: {
   }
 
   return <>
-    {(showEcoa || showTrid) && <div className="flex ml-auto" style={{ gap: "var(--roads-spacing-component-m)", width: showEcoa && showTrid ? 512 : 250, maxWidth: "100%" }}>
+    {(showEcoa || showTrid) && <div className="flex flex-wrap ml-auto" style={{ gap: "var(--roads-spacing-component-m)", width: showEcoa && showTrid ? 652 : 320, maxWidth: "100%" }}>
       {showEcoa && <DeadlineCard kind="ecoa" title={`${remaining} ECOA ${remaining === 1 ? "day" : "days"} remaining`}
-        detail={`Decision needed by ${isValid(due) ? format(due, "MMM d, yyyy") : "—"}`} action="Generate NOIA" />}
+        detail={`Decision needed by ${isValid(due) ? format(due, "MMM d, yyyy") : "—"}`} onGenerate={() => openWorkflow("decisioning")} action="Generate NOIA" />}
       {showTrid && <DeadlineCard kind="trid" title={`TRID day ${day}`}
         detail={app?.sections["trid-card-document"] === "cd" ? "Redisclose Closing Disclosure" : "Redisclose Loan Estimate"}
-        action="Change of Circumstance" onClick={() => setOpen(true)} />}
+        onGenerate={() => openWorkflow("documents")} action="CoC Reason" onClick={() => setOpen(true)} />}
     </div>}
     {open && <ChangeCircumstanceDialog onClose={() => setOpen(false)} onSave={save} />}
   </>;

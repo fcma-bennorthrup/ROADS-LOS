@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useHistoryState } from "wouter/use-browser-location";
+import { useEffect, useState } from "react";
 import { useSearch } from "wouter";
 import { useWorkspaceLoan } from "@/components/loan/LoanWorkspace";
 import { SideNav } from "@/components/loan/SideNav";
@@ -13,6 +14,11 @@ export default function LoanDecisioningPage() {
     const section = new URLSearchParams(search).get("section") ?? "";
     return DECISIONING_NAV_ITEMS.includes(section) ? section : "Decisioning Summary";
   });
+  // A header shortcut can target this tab while another section is already open.
+  const navigation = useHistoryState();
+  useEffect(() => {
+    if (navigation?.deadlinePage === "decisioning") setActiveNavItem("Decisioning Summary");
+  }, [navigation]);
   return <>
     <SideNav activeItem={activeNavItem} onItemChange={setActiveNavItem} items={DECISIONING_NAV_ITEMS} />
     <div className="flex flex-1 flex-col overflow-y-auto" style={{ minWidth: 0, paddingBottom: "36px" }}>
