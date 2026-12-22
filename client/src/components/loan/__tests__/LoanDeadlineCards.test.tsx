@@ -21,13 +21,11 @@ function setup() {
 }
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.clearAllMocks(); });
 describe("Loan deadline cards", () => {
-  it("opens the current loan workflows without generating or saving", () => {
+  it("shows only one text action per deadline", () => {
     render(<LoanDeadlineCards app={setup()} showEcoa showTrid />);
-    fireEvent.click(screen.getByRole("button", { name: "Generate Decision" }));
-    expect(location.pathname).toBe("/loans/test/decisioning");
-    fireEvent.click(screen.getByRole("button", { name: "Generate Disclosure" }));
-    expect(location.pathname).toBe("/loans/test/documents");
-    expect(store.write).not.toHaveBeenCalled();
+    expect(screen.getAllByRole("button").map(button => button.textContent)).toEqual([
+      "Generate NOIA", "Change of Circumstance Reason",
+    ]);
   });
   it("updates both clocks at local midnight and keeps the due date fixed", () => {
     vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 21, 23, 59, 59));
@@ -57,7 +55,7 @@ describe("Loan deadline cards", () => {
     const old = {id: "old", savedAt: new Date().toISOString(), reason: "new-information", context: "Previous", changes: []};
     app.sections["fee-circumstances"] = {pending, records:[old]};
     const view = render(<LoanDeadlineCards app={app} showEcoa showTrid />);
-    fireEvent.click(screen.getByText("CoC Reason"));
+    fireEvent.click(screen.getByText("Change of Circumstance Reason"));
     expect(screen.getByLabelText("Context")).toHaveValue("");
     fireEvent.click(screen.getByLabelText("Reason"));
     fireEvent.click(screen.getByText("Extraordinary event"));

@@ -1,4 +1,3 @@
-import { useLocation } from "wouter";
 import { useEffect, useState } from "react";
 import { addDays, differenceInCalendarDays, format, isValid, parseISO, startOfTomorrow } from "date-fns";
 import { Clock3 } from "lucide-react";
@@ -24,22 +23,8 @@ function useToday() {
   return today;
 }
 
-function SmallButton({ primary, children, onClick }: {
-  primary?: boolean; children: string; onClick?: () => void;
-}) {
-  return <button type="button" className="body-200-strong" disabled={!onClick} onClick={onClick}
-    style={{
-      minHeight: 24, padding: "0 var(--roads-spacing-component-xs)",
-      borderRadius: "var(--roads-radius-2xs)",
-      backgroundColor: primary ? "var(--roads-bg-action)" : "var(--roads-bg-primary)",
-      border: primary ? "none" : "1px solid var(--roads-border-dark)",
-      color: primary ? "var(--roads-text-reverse)" : onClick ? "var(--roads-text-primary)" : "var(--roads-text-tertiary)",
-      cursor: onClick ? "pointer" : "default",
-    }}>{children}</button>;
-}
-
-function DeadlineCard({ kind, title, detail, onGenerate, action, onClick }: {
-  kind: "trid" | "ecoa"; title: string; detail: string; onGenerate: () => void; action: string; onClick?: () => void;
+function DeadlineCard({ kind, title, detail, action, onClick }: {
+  kind: "trid" | "ecoa"; title: string; detail: string; action: string; onClick?: () => void;
 }) {
   const tone = kind === "trid" ? "error" : "warning";
   const accent = `var(--roads-text-${tone})`;
@@ -56,20 +41,16 @@ function DeadlineCard({ kind, title, detail, onGenerate, action, onClick }: {
         <p className="body-200">{detail}</p>
       </div>
     </div>
-    <div className="flex flex-wrap items-center justify-center" style={{ gap: "var(--roads-spacing-component-xs)" }}>
-      <SmallButton primary onClick={onGenerate}>{kind === "ecoa" ? "Generate Decision" : "Generate Disclosure"}</SmallButton>
-      <SmallButton onClick={onClick}>{action}</SmallButton>
-    </div>
+    <button type="button" className="body-200-strong" disabled={!onClick} onClick={onClick}
+      style={{ minHeight: 24, color: "var(--roads-text-brand)", cursor: onClick ? "pointer" : "default" }}>
+      {action}
+    </button>
   </section>;
 }
 
 export function LoanDeadlineCards({ app, showTrid, showEcoa }: {
   app: LoanApplication | null; showTrid: boolean; showEcoa: boolean;
 }) {
-  const [, navigate] = useLocation();
-  function openWorkflow(page: "decisioning" | "documents") {
-    if (app) navigate(`~/loans/${app.loan.id}/${page}`, { state: { deadlinePage: page } });
-  }
   const today = useToday();
   const [open, setOpen] = useState(false);
   const ecoa = parseISO(app?.businessRules?.ecoa?.triggeredAt ?? "");
@@ -96,10 +77,10 @@ export function LoanDeadlineCards({ app, showTrid, showEcoa }: {
   return <>
     {(showEcoa || showTrid) && <div className="flex flex-col ml-auto" style={{ gap: "var(--roads-spacing-component-xs)", width: "max-content", maxWidth: "100%" }}>
       {showEcoa && <DeadlineCard kind="ecoa" title={`${remaining} ECOA ${remaining === 1 ? "day" : "days"} remaining`}
-        detail={`Decision needed by ${isValid(due) ? format(due, "MMM d, yyyy") : "—"}`} onGenerate={() => openWorkflow("decisioning")} action="Generate NOIA" />}
+        detail={`Decision needed by ${isValid(due) ? format(due, "MMM d, yyyy") : "—"}`} action="Generate NOIA" />}
       {showTrid && <DeadlineCard kind="trid" title={`TRID day ${day}`}
         detail={app?.sections["trid-card-document"] === "cd" ? "Redisclose Closing Disclosure" : "Redisclose Loan Estimate"}
-        onGenerate={() => openWorkflow("documents")} action="CoC Reason" onClick={() => setOpen(true)} />}
+        action="Change of Circumstance Reason" onClick={() => setOpen(true)} />}
     </div>}
     {open && <ChangeCircumstanceDialog onClose={() => setOpen(false)} onSave={save} />}
   </>;
