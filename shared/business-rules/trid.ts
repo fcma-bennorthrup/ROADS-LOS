@@ -1,3 +1,4 @@
+import type { CircumstanceRecord } from "../fee-circumstances";
 import type { LoanApplication } from "../loan-application";
 
 export interface TridResult {
@@ -80,4 +81,11 @@ export function evaluateTrid(app: LoanApplication, now: string): TridResult {
     missing,
     rateLockVersion,
   };
+}
+
+/** A saved reason belongs to the current disclosure cycle only from its trigger onward. */
+export function needsEstimateReason(trid: TridResult | undefined, records: readonly CircumstanceRecord[]) {
+  if (trid?.status !== "required") return false;
+  const start = Date.parse(trid.triggeredAt ?? "");
+  return !records.some(record => Date.parse(record.savedAt) >= start);
 }

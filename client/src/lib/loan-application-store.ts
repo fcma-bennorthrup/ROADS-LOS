@@ -5,6 +5,8 @@ import { apiRequest } from "./queryClient";
 import type { LoanStage } from "@shared/loan-stages";
 
 let document: LoanApplication | null = null;
+// Keep server-confirmed sections separate from optimistic writes for saved-data prerequisites.
+let savedSections: LoanApplication["sections"] = {};
 let queue = Promise.resolve();
 let pending = 0;
 let failure = "";
@@ -17,6 +19,7 @@ function notify() { version++; listeners.forEach(fn => fn()); }
 export const applicationStore = {
   subscribe(fn: () => void) { listeners.add(fn); return () => { listeners.delete(fn); }; },
   snapshot: () => version,
+  get savedSections() { return savedSections; },
   get document() { return document; },
   get pending() { return pending; },
   get error() { return failure; },
@@ -25,6 +28,7 @@ export const applicationStore = {
   install(next: LoanApplication) {
     epoch++;
     baselines.clear();
+    savedSections = next.sections;
     document = next; failure = ""; drafts.clear();
     queryClient.setQueryData(["/api/loans", next.loan.id], applicationView(next));
     void queryClient.invalidateQueries({ queryKey: ["/api/loans"], exact: true });
@@ -63,6 +67,7 @@ export const applicationStore = {
       if (epoch !== installedEpoch || document?.loan.id !== loanId) return;
       // Keep any newer queued optimistic values while acknowledging this revision.
       const stageChanged = document?.loan.stage !== next.loan.stage;
+      savedSections = next.sections;
       document = { ...next, sections: { ...next.sections, ...document.sections } };
       queryClient.setQueryData(["/api/loans", loanId], applicationView(document));
       if (stageChanged || key === "trid-fixed-day") void queryClient.invalidateQueries({ queryKey: ["/api/loans"], exact: true });
@@ -82,6 +87,7 @@ export const applicationStore = {
       if (epoch !== installedEpoch || !document) throw new Error("The active loan changed. Reload before continuing.");
       const sections = { ...next.sections, ...document.sections };
       for (const key of Object.keys(replacementSections(loanId, replacement))) sections[key] = next.sections[key];
+      savedSections = next.sections;
       document = { ...next, sections };
       queryClient.setQueryData(["/api/loans", loanId], applicationView(document));
       void queryClient.invalidateQueries({ queryKey: ["/api/loans"], exact: true });
@@ -106,6 +112,7 @@ export const applicationStore = {
       });
       if (epoch !== installedEpoch || document?.loan.id !== loanId) return;
       // Acknowledge only withdrawal; retain other queued sections and open drafts.
+      savedSections = next.sections;
       document = { ...next, sections: { ...next.sections, ...document.sections, withdrawal: { acknowledged: true } } };
       queryClient.setQueryData(["/api/loans", loanId], applicationView(document));
     }).finally(() => { pending--; notify(); });
@@ -128,6 +135,7 @@ export const applicationStore = {
       if (epoch !== installedEpoch || document?.loan.id !== loanId) return;
       // Stage acknowledges only a header change. Never install here: it clears
       // open drafts and can erase section edits queued while this request ran.
+      savedSections = next.sections;
       document = { ...next, sections: { ...next.sections, ...document.sections } };
       queryClient.setQueryData(["/api/loans", loanId], applicationView(document));
       void queryClient.invalidateQueries({ queryKey: ["/api/loans"], exact: true });

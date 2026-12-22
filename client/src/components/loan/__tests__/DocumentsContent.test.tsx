@@ -1,3 +1,5 @@
+import { applicationStore } from "@/lib/loan-application-store";
+import type { LoanApplication } from "@shared/loan-application";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DocumentsContent } from "../DisclosureDocumentsContent";
@@ -91,6 +93,29 @@ afterEach(() => {
 });
 
 describe("DocumentsContent disclosure delivery actions", () => {
+  it("requires a saved reason from the current TRID cycle and explains why on focus", async () => {
+    const trid = { status: "required", triggeredAt: "2026-12-22T12:00:00Z" };
+    const record = { reason: "new-information", savedAt: "2026-12-21T12:00:00Z" };
+    const saved = { "fee-circumstances": { records: [record], pending: [] } };
+    vi.spyOn(applicationStore, "savedSections", "get").mockReturnValue(saved);
+    vi.spyOn(applicationStore, "document", "get").mockReturnValue({
+      loan: { id: "test" }, sections: {}, businessRules: { trid },
+    } as unknown as LoanApplication);
+    const view = renderDocuments();
+    openLoanEstimateTab();
+    const generate = () => screen.getByRole("button", { name: "Generate Loan Estimate" });
+    expect(generate()).toBeDisabled();
+    fireEvent.focus(screen.getByRole("group", { name: "Generate Loan Estimate" }));
+    const tooltip = await screen.findByRole("tooltip");
+    expect(tooltip).toHaveTextContent("You can't generate a loan estimate until you provide a change of circumstance reason");
+    expect(within(tooltip).queryByRole("link")).toBeNull();
+    view.unmount();
+    record.savedAt = trid.triggeredAt;
+    renderDocuments();
+    openLoanEstimateTab();
+    expect(generate()).toBeEnabled();
+  });
+
   it("places the At-App delivery button after Download and starts Loan Estimate delivery disabled", () => {
     renderDocuments();
 

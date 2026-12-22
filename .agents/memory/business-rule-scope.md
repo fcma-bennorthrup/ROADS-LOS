@@ -130,3 +130,7 @@ and primary-wage-earner selection when a co-borrower has no reported income.
 **How to apply:** Apply zero to an absent or empty secondary source list. Do not
 hide invalid or incomplete sources that have actually been added, or infer zero
 for missing primary-borrower income.
+
+For active TRID, Generate Loan Estimate requires a reason saved since the latest trigger, whether entered from the header or Fees.
+
+**Why:** The user chose current-cycle reasons over any historical reason. This gates generation only; a reason does not itself trigger or satisfy TRID.

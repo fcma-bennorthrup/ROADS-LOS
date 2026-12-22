@@ -1,6 +1,9 @@
 import "./LoanContentLayout.css";
 import { useEffect, useRef, useState } from "react";
-import { useLoanState } from "@/contexts/loan-application-context";
+import * as Tooltip from "@radix-ui/react-tooltip";
+import { needsEstimateReason } from "@shared/business-rules/trid";
+import { FEE_CIRCUMSTANCES_KEY, type FeeCircumstances } from "@shared/fee-circumstances";
+import { useApplicationStatus, useLoanState } from "@/contexts/loan-application-context";
 import { useChecklist } from "@/contexts/checklist-context";
 import { useActivityPanel } from "@/contexts/loan-activity-context";
 import { formatActivityTimestamp } from "@/lib/loan-activity";
@@ -344,6 +347,18 @@ export function DocumentsContent() {
     handleLoanEstimateGenerated(generatedAt);
   }, demoResetVersion, "loan-estimate");
   const estimateGenerating = estimateProgress.generationState === "generating";
+  const store = useApplicationStatus();
+  const savedReasons = store.savedSections?.[FEE_CIRCUMSTANCES_KEY] as FeeCircumstances | undefined;
+  const missingReason = needsEstimateReason(store.document?.businessRules?.trid, savedReasons?.records ?? []);
+  const generateEstimateButton = (
+    <button type="button" disabled={estimateGenerating || missingReason}
+      onClick={() => { if (!estimateGenerating && !missingReason) estimateProgress.generate(); }}
+      style={missingReason ? { pointerEvents: "none" } : undefined}
+      className="label-strong closing-documents-button closing-documents-button-primary"
+      data-testid="button-generate-loan-estimate">
+      Generate Loan Estimate
+    </button>
+  );
   const newestEstimate = newestLoanEstimate(estimates);
   const canDeliverEstimate = !estimateGenerating && Boolean(newestEstimate && !newestEstimate.deliveredAt) &&
     getActionStatus("Loan Estimate", 0) === "complete";
@@ -400,15 +415,28 @@ export function DocumentsContent() {
         <TabsContent value="loan-estimate" forceMount hidden={activeTab !== "loan-estimate"}
           className="closing-documents-panel">
           <div className="closing-disclosure-toolbar">
-            <button
-              type="button"
-              onClick={() => { if (!estimateGenerating) estimateProgress.generate(); }}
-              disabled={estimateGenerating}
-              className="label-strong closing-documents-button closing-documents-button-primary"
-              data-testid="button-generate-loan-estimate"
-            >
-              Generate Loan Estimate
-            </button>
+            {missingReason ? (
+              <Tooltip.Provider delayDuration={0}>
+                <Tooltip.Root>
+                  <Tooltip.Trigger asChild>
+                    <span tabIndex={0} className="inline-flex cursor-not-allowed" aria-label="Generate Loan Estimate" role="group">
+                      {generateEstimateButton}
+                    </span>
+                  </Tooltip.Trigger>
+                  <Tooltip.Portal>
+                    <Tooltip.Content className="body-200 z-50" side="top" sideOffset={8} collisionPadding={8}
+                      style={{
+                        maxWidth: "min(360px, var(--radix-tooltip-content-available-width))",
+                        whiteSpace: "normal", overflowWrap: "anywhere", padding: "var(--roads-spacing-component-xs)",
+                        background: "var(--roads-text-primary)", color: "var(--roads-text-reverse)",
+                        borderRadius: "var(--roads-radius-2xs)", boxShadow: "0 8px 16px rgba(39,51,51,.24)",
+                      }}>
+                      You can't generate a loan estimate until you provide a change of circumstance reason
+                    </Tooltip.Content>
+                  </Tooltip.Portal>
+                </Tooltip.Root>
+              </Tooltip.Provider>
+            ) : generateEstimateButton}
             <button
               type="button"
               onClick={deliverEstimate}
