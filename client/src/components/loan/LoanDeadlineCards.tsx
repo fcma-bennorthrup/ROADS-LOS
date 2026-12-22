@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { addDays, differenceInCalendarDays, format, isValid, parseISO, startOfTomorrow } from "date-fns";
-import { Clock3 } from "lucide-react";
 import type { LoanApplication } from "@shared/loan-application";
 import { EMPTY_CIRCUMSTANCES, FEE_CIRCUMSTANCES_KEY, feeCircumstancesSchema, type CircumstanceReason } from "@shared/fee-circumstances";
 import { applicationStore } from "@/lib/loan-application-store";
@@ -27,19 +26,15 @@ function DeadlineCard({ kind, title, detail, action, onClick }: {
   kind: "trid" | "ecoa"; title: string; detail: string; action: string; onClick?: () => void;
 }) {
   const tone = kind === "trid" ? "error" : "warning";
-  const accent = `var(--roads-text-${tone})`;
   return <section aria-label={kind.toUpperCase()} className="flex flex-wrap items-center justify-between" style={{
     minWidth: 0, overflowWrap: "anywhere", gap: "var(--roads-spacing-component-xs)",
     padding: "var(--roads-spacing-component-2xs) var(--roads-spacing-component-l)",
     backgroundColor: `var(--roads-bg-${tone}-subtle)`,
-    borderRadius: "var(--roads-radius-round)", color: "var(--roads-text-primary)",
+    borderRadius: "var(--roads-radius-2xs)", color: "var(--roads-text-primary)",
   }}>
-    <div className="flex items-center" style={{ gap: "var(--roads-spacing-component-xs)" }}>
-      <Clock3 aria-hidden size={16} color={accent} className="shrink-0" />
-      <div className="flex flex-wrap items-center" style={{ columnGap: "var(--roads-spacing-component-m)" }}>
-        <h2 className="label-strong" data-testid={`chip-${kind}-days`}>{title}</h2>
-        <p className="body-200">{detail}</p>
-      </div>
+    <div className="flex flex-wrap items-center" style={{ columnGap: "var(--roads-spacing-component-m)" }}>
+      <h2 className="label-strong" data-testid={`chip-${kind}-days`}>{title}</h2>
+      <p className="body-200">{detail}</p>
     </div>
     <button type="button" className="body-200-strong" disabled={!onClick} onClick={onClick}
       style={{ minHeight: 24, color: onClick ? "var(--roads-text-brand)" : "var(--roads-text-disabled)", cursor: onClick ? "pointer" : "default" }}>
