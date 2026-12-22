@@ -1,3 +1,4 @@
+import { tridLevel } from "@/lib/deadline-colors";
 import { useEffect, useState } from "react";
 import type { PipelineLoan } from "@shared/pipeline";
 
@@ -20,6 +21,6 @@ export function PipelineTridChip({ loan }: { loan: PipelineLoan }) {
   if (loan.tridStatus !== "required" || !loan.tridTriggeredAt) return null;
   const day = tridCalendarDay(loan.tridTriggeredAt, now);
   if (day === null) return null;
-  return <span className={`pipeline-trid-chip caption-100-strong pipeline-trid-${day === 0 ? "initial" : day < 3 ? "warning" : "late"}`}
+  return <span className={`pipeline-trid-chip caption-100-strong pipeline-trid-${tridLevel(day)}`}
     aria-label={`TRID day ${day}`}>Day {day}</span>;
 }

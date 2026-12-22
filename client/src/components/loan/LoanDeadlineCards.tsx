@@ -1,3 +1,4 @@
+import { deadlineColors, ecoaLevel, tridLevel } from "@/lib/deadline-colors";
 import { useEffect, useState } from "react";
 import { Clock3 } from "lucide-react";
 import { addDays, differenceInCalendarDays, format, isValid, parseISO, startOfTomorrow } from "date-fns";
@@ -23,18 +24,18 @@ function useToday() {
   return today;
 }
 
-function DeadlineCard({ kind, title, detail, action, onClick }: {
-  kind: "trid" | "ecoa"; title: string; detail: string; action: string; onClick?: () => void;
+function DeadlineCard({ kind, level, title, detail, action, onClick }: {
+  level: keyof typeof deadlineColors; kind: "trid" | "ecoa"; title: string; detail: string; action: string; onClick?: () => void;
 }) {
-  const tone = kind === "trid" ? "error" : "warning";
+  const colors = deadlineColors[level];
   return <section aria-label={kind.toUpperCase()} className="flex flex-wrap items-center justify-between" style={{
     minWidth: 0, overflowWrap: "anywhere", gap: "var(--roads-spacing-component-xs)",
     padding: "var(--roads-spacing-component-2xs) var(--roads-spacing-component-l)",
-    backgroundColor: `var(--roads-bg-${tone}-subtle)`,
+    backgroundColor: colors.background,
     borderRadius: "var(--roads-radius-2xs)", color: "var(--roads-text-primary)",
   }}>
     <div className="flex items-center" style={{ gap: "var(--roads-spacing-component-xs)" }}>
-      <Clock3 aria-hidden size={16} color={`var(--roads-text-${tone})`} className="shrink-0" />
+      <Clock3 aria-hidden size={16} color={colors.icon} className="shrink-0" />
       <div className="flex flex-wrap items-center" style={{ columnGap: "var(--roads-spacing-component-m)" }}>
         <h2 className="label-strong" data-testid={`chip-${kind}-days`}>{title}</h2>
         <p className="body-200">{detail}</p>
@@ -75,9 +76,9 @@ export function LoanDeadlineCards({ app, showTrid, showEcoa }: {
 
   return <>
     {(showEcoa || showTrid) && <div className="flex flex-col ml-auto" style={{ gap: "var(--roads-spacing-component-xs)", width: "max-content", maxWidth: "100%" }}>
-      {showEcoa && <DeadlineCard kind="ecoa" title={`${remaining} ECOA ${remaining === 1 ? "day" : "days"} remaining`}
+      {showEcoa && <DeadlineCard kind="ecoa" level={ecoaLevel(remaining)} title={`${remaining} ECOA ${remaining === 1 ? "day" : "days"} remaining`}
         detail={`Decision needed by ${isValid(due) ? format(due, "MMM d, yyyy") : "—"}`} action="Generate NOIA" />}
-      {showTrid && <DeadlineCard kind="trid" title={`TRID day ${day}`}
+      {showTrid && <DeadlineCard kind="trid" level={tridLevel(day)} title={`TRID day ${day}`}
         detail={app?.sections["trid-card-document"] === "cd" ? "Redisclose Closing Disclosure" : "Redisclose Loan Estimate"}
         action="Change of Circumstance Reason" onClick={() => setOpen(true)} />}
     </div>}

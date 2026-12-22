@@ -1,3 +1,4 @@
+import { ecoaLevel } from "@/lib/deadline-colors";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sectionSchemas } from "@shared/loan-contract";
@@ -21,6 +22,22 @@ function setup() {
 }
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.clearAllMocks(); });
 describe("Loan deadline cards", () => {
+  it.each([
+    [0, "discovery", "discovery"], [1, "discovery", "warning"], [2, "discovery", "warning"],
+    [3, "discovery", "error"], [22, "discovery", "error"], [23, "warning", "error"],
+    [26, "warning", "error"], [27, "error", "error"], [30, "error", "error"],
+  ] as const)("applies the deadline colors after %i days", (elapsed, ecoa, trid) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 21 + elapsed, 12));
+    render(<LoanDeadlineCards app={setup()} showEcoa showTrid />);
+    for (const [name, tone] of [["ECOA", ecoa], ["TRID", trid]]) {
+      const banner = screen.getByLabelText(name);
+      expect(banner.style.backgroundColor).toBe(`var(--roads-bg-${tone}-subtle)`);
+      expect(banner.querySelector("svg")).toHaveAttribute("stroke",
+        tone === "discovery" ? "var(--roads-bg-discovery)" : `var(--roads-text-${tone})`);
+    }
+  });
+  it("reserves neutral for NOIA", () => expect(ecoaLevel("NOIA")).toBe("neutral"));
   it("shows only one text action per deadline", () => {
     render(<LoanDeadlineCards app={setup()} showEcoa showTrid />);
     expect(screen.getAllByRole("button").map(button => button.textContent)).toEqual([
