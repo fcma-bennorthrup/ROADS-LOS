@@ -43,17 +43,20 @@ function DeadlineCard({ kind, title, detail, onGenerate, action, onClick }: {
 }) {
   const tone = kind === "trid" ? "error" : "warning";
   const accent = `var(--roads-text-${tone})`;
-  return <section aria-label={kind.toUpperCase()} className="flex flex-col items-start" style={{
-    flex: "1 1 320px", minWidth: 0, overflowWrap: "anywhere", gap: "var(--roads-spacing-component-2xs)",
-    padding: "var(--roads-spacing-component-xs) var(--roads-spacing-component-l)",
+  return <section aria-label={kind.toUpperCase()} className="flex flex-wrap items-center justify-between" style={{
+    minWidth: 0, overflowWrap: "anywhere", gap: "var(--roads-spacing-component-xs)",
+    padding: "var(--roads-spacing-component-xs) var(--roads-spacing-component-xl)",
     backgroundColor: `var(--roads-bg-${tone}-subtle)`,
-    borderRadius: "var(--roads-radius-2xs)", color: "var(--roads-text-primary)",
+    borderRadius: "var(--roads-radius-round)", color: "var(--roads-text-primary)",
   }}>
-    <h2 className="label-strong flex items-center" style={{ gap: "var(--roads-spacing-component-xs)" }} data-testid={`chip-${kind}-days`}>
-      <Clock3 aria-hidden size={16} color={accent} className="shrink-0" />{title}
-    </h2>
-    <p className="body-200">{detail}</p>
-    <div className="flex flex-wrap mt-auto" style={{ gap: "var(--roads-spacing-component-xs)", paddingTop: "var(--roads-spacing-component-2xs)" }}>
+    <div className="flex items-center" style={{ gap: "var(--roads-spacing-component-xs)" }}>
+      <Clock3 aria-hidden size={16} color={accent} className="shrink-0" />
+      <div>
+        <h2 className="label-strong" data-testid={`chip-${kind}-days`}>{title}</h2>
+        <p className="body-200">{detail}</p>
+      </div>
+    </div>
+    <div className="flex flex-wrap items-center justify-center" style={{ gap: "var(--roads-spacing-component-xs)" }}>
       <SmallButton primary onClick={onGenerate}>{kind === "ecoa" ? "Generate Decision" : "Generate Disclosure"}</SmallButton>
       <SmallButton onClick={onClick}>{action}</SmallButton>
     </div>
@@ -91,7 +94,7 @@ export function LoanDeadlineCards({ app, showTrid, showEcoa }: {
   }
 
   return <>
-    {(showEcoa || showTrid) && <div className="flex flex-wrap ml-auto" style={{ gap: "var(--roads-spacing-component-m)", width: showEcoa && showTrid ? 652 : 320, maxWidth: "100%" }}>
+    {(showEcoa || showTrid) && <div className="flex flex-col ml-auto" style={{ gap: "var(--roads-spacing-component-xs)", width: 560, maxWidth: "100%" }}>
       {showEcoa && <DeadlineCard kind="ecoa" title={`${remaining} ECOA ${remaining === 1 ? "day" : "days"} remaining`}
         detail={`Decision needed by ${isValid(due) ? format(due, "MMM d, yyyy") : "—"}`} onGenerate={() => openWorkflow("decisioning")} action="Generate NOIA" />}
       {showTrid && <DeadlineCard kind="trid" title={`TRID day ${day}`}
