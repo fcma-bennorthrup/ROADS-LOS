@@ -1,3 +1,4 @@
+import { replacementSchema, replacementSections } from "../shared/collateral-replacement";
 import type { Express, Response } from "express";
 import type pg from "pg";
 import { createPool } from "./create-pool";
@@ -207,6 +208,37 @@ export function registerLoanApplicationRoutes(app: Express) {
       if (!document) return void res.status(404).json({ error: "Loan not found" });
       res.set("Cache-Control", "no-store").json(applicationView(document));
     } catch (error) { loanFailure(res, error, "Loan data could not be loaded from the database."); }
+  });
+  app.put("/api/loans/:id/application/collateral", async (req, res) => {
+    const parsed = writeSchema.pick({ generation: true, revision: true }).extend({ replacement: replacementSchema }).strict().safeParse(req.body);
+    if (!parsed.success || JSON.stringify(req.body).length > 400_000)
+      return void res.status(400).json({ error: "Invalid collateral replacement." });
+    const { generation, revision, replacement } = parsed.data;
+    const id = String(req.params.id);
+    const conflict = { error: "This loan changed in another session. Reload the latest loan before saving." };
+    try {
+      const current = await load(id);
+      if (!current || current.generation !== generation || current.revision !== revision)
+        return void res.status(409).json(conflict);
+      const owners = replacement.property.collateralOwnerIds;
+      if (replacement.property.collateralOwnerId !== (owners[0] ?? "") || new Set(owners).size !== owners.length ||
+          owners.some(owner => !current.borrowers.some(b => b.id === owner)))
+        return void res.status(400).json({ error: "Choose collateral owners from the current borrowers." });
+      const patch = replacementSections(id, replacement);
+      const timestamp = new Date().toISOString();
+      const changes = Object.entries(patch).flatMap(([key, value]) =>
+        changesForSave(key, current.sections[key], value, revision + 1, timestamp));
+      const next = { ...current, revision: revision + 1, sections: { ...current.sections, ...patch },
+        meta: current.meta ? { ...current.meta, updatedAt: timestamp } : undefined,
+        changeLog: [...(current.changeLog ?? []), ...changes.map((change, i) => ({ ...change, id: (revision + 1) * 100000 + i }))] };
+      next.businessRules = evaluateLoanRules(next);
+      assertLoanDocument(next, id);
+      const result = await pool.query(`UPDATE prototype_loan_applications SET document = $2::jsonb
+        WHERE loan_id=$1 AND (document->>'generation')::int=$3 AND (document->>'revision')::int=$4 RETURNING document`,
+        [id, JSON.stringify(next), generation, revision]);
+      if (!result.rowCount) return void res.status(409).json(conflict);
+      res.json(result.rows[0].document);
+    } catch (error) { loanFailure(res, error, "Collateral could not be saved. Please try again."); }
   });
   app.put("/api/loans/:id/application", async (req, res) => {
     const parsed = writeSchema.safeParse(req.body);

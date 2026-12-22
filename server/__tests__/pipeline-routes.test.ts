@@ -1,3 +1,4 @@
+import { emptyEvaluation } from "../../shared/collateral-replacement";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { newLoanApplication } from "../../shared/loan-factory";
 import { newSfOpportunity } from "../sf-opportunity";
@@ -535,4 +536,24 @@ describe("pipeline API", () => {
     db.query.mockRejectedValueOnce(new Error("offline"));
     expect((await request("GET /api/loans")).statusCode).toBe(503);
   });
+});
+
+
+it("replaces only collateral in one revision and rejects stale replacement", async () => {
+  const current = withOriginationFee(newSfOpportunity("replacement", "123456790", "123456"));
+  const checklist = `storage:loan-checklist-statuses:${current.loan.id}`;
+  Object.assign(current.sections, { [checklist]: JSON.stringify({"Title Work":["complete"]}),
+    "subject-property": { address1: "Old" }, "appraisal-split": true, "evaluation-2": { estimatedValue: "300" } });
+  const property = {address1:"New",address2:"",city:"",county:"",zip:"",state:"",monthlyPropertyTaxes:"",monthlyInsurance:"",collateralOwnerId:"",collateralOwnerIds:[]};
+  const body = { generation: current.generation, revision: current.revision, replacement: { property, evaluation: emptyEvaluation } };
+  const route = "PUT /api/loans/:id/application/collateral";
+  db.query.mockResolvedValueOnce({rows:[{document:current}]}).mockImplementationOnce(async (_sql, args) => ({rowCount:1,rows:[{document:JSON.parse(args[1])}]}));
+  const result = await request(route, body, current.loan.id);
+  expect(result.statusCode).toBe(200);
+  expect(result.body.revision).toBe(current.revision+1);
+  expect(result.body.sections).toMatchObject({[checklist]:current.sections[checklist],"subject-property":property,"appraisal-split":false,"evaluation-2":emptyEvaluation});
+  expect(new Set(result.body.changeLog.map((row: {id:number}) => row.id)).size).toBe(result.body.changeLog.length);
+  db.query.mockResolvedValueOnce({rows:[{document:result.body}]});
+  expect((await request(route,body,current.loan.id)).statusCode).toBe(409);
+  expect(db.query).toHaveBeenCalledTimes(3);
 });

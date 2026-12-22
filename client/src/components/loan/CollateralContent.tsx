@@ -1,5 +1,7 @@
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { emptyEvaluation, type Replacement } from "@shared/collateral-replacement";
 import { useEffect, useState } from "react";
-import { useLoanDraft, useLoanState } from "@/contexts/loan-application-context";
+import { useLoanDraft, useLoanEditing, useLoanState } from "@/contexts/loan-application-context";
 import { applicationStore, loanStorage as localStorage } from "@/lib/loan-application-store";
 import { Calendar, Pencil } from "lucide-react";
 import { useChecklist, ChecklistStatus } from "@/contexts/checklist-context";
@@ -78,7 +80,11 @@ function EditControls({
   onSave,
   onDiscard,
   testIdPrefix,
+  onReplace,
+  busy,
 }: {
+  onReplace?: () => void;
+  busy?: boolean;
   isEditing: boolean;
   onEdit: () => void;
   onSave: () => void;
@@ -88,8 +94,27 @@ function EditControls({
   return (
     <div
       className="flex items-center justify-end"
-      style={{ padding: "0 var(--roads-spacing-component-3xl)" }}
+      style={{ padding: "0 var(--roads-spacing-component-3xl)", gap: "var(--roads-spacing-component-xs)" }}
     >
+      {!isEditing && onReplace && <AlertDialog>
+        <AlertDialogTrigger className="body-200-strong" disabled={busy} style={{
+          backgroundColor: "var(--roads-bg-primary)", border: "1px solid var(--roads-border-dark)",
+          borderRadius: "var(--roads-radius-2xs)", padding: "var(--roads-spacing-component-3xs) var(--roads-spacing-component-xs)",
+          color: "var(--roads-text-primary)",
+        }}>Change collateral</AlertDialogTrigger>
+        <AlertDialogContent style={{ backgroundColor: "var(--roads-bg-primary)", color: "var(--roads-text-primary)" }}>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="headline-200">Confirm change</AlertDialogTitle>
+            <AlertDialogDescription className="body-100" style={{ color: "var(--roads-text-primary)" }}>
+              Complete this action if you intend to replace the currently identified collateral with new collateral.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={onReplace} style={{ backgroundColor: "var(--roads-bg-action)", color: "var(--roads-text-reverse)" }}>Confirm</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>}
       {!isEditing ? (
         <button
           onClick={onEdit}
@@ -110,7 +135,7 @@ function EditControls({
       ) : (
         <div className="flex items-center" style={{ gap: "var(--roads-spacing-component-xs)" }}>
           <button
-            onClick={onDiscard}
+            disabled={busy} onClick={onDiscard}
             className="body-200-strong"
             style={{
               backgroundColor: "var(--roads-bg-error)",
@@ -124,7 +149,7 @@ function EditControls({
             Discard Changes
           </button>
           <button
-            onClick={onSave}
+            disabled={busy} onClick={onSave}
             className="body-200-strong"
             style={{
               backgroundColor: "var(--roads-bg-action)",
@@ -349,19 +374,8 @@ function normalizeCollateralOwners(saved: Partial<SubjectPropertyData> | undefin
   return { collateralOwnerId: ids[0] ?? "", collateralOwnerIds: ids };
 }
 
-const EMPTY_EVALUATION: EvaluationData = {
-  estimatedValue: "",
-  evaluationDate: "",
-  appraisalType: "",
-  landValue: "",
-  otherImprovementsValue: "",
-  reportedValueTotal: "",
-  appraiser: "",
-  appraiserCode: "",
-};
-
 const DEFAULT_FULL_EVAL: FullEvaluationData = { ...DEFAULT_ADDRESS, ...DEFAULT_EVALUATION };
-const EMPTY_FULL_EVAL: FullEvaluationData = { ...EMPTY_ADDRESS, ...EMPTY_EVALUATION };
+const EMPTY_FULL_EVAL: FullEvaluationData = emptyEvaluation;
 
 // Maps each Collateral task button to a checklist task name + action index.
 const TASK_BUTTON_ROWS: {
@@ -559,18 +573,57 @@ interface CollateralContentProps {
   borrowers?: Pick<Borrower, "id" | "name">[];
 }
 
-export function CollateralContent({
+export function CollateralContent(props: CollateralContentProps = {}) {
+  // Re-read all four saved sections only after a successful replacement.
+  const [version, setVersion] = useState(0);
+  return <CollateralEditor key={version} {...props} onReplaced={() => setVersion(v => v + 1)} />;
+}
+
+function CollateralEditor({
+  onReplaced,
   loanNumber = "123456789",
   borrowerName = "Richard Jamerson",
   borrowers = [],
-}: CollateralContentProps = {}) {
+}: CollateralContentProps & { onReplaced: () => void }) {
   const [location] = useLocation();
   const loanId = useOptionalLoanId();
   const subjectPropertyStorageKey = loanId ? `${SUBJECT_PROPERTY_STORAGE_PREFIX}:${loanId}` : getSubjectPropertyStorageKey(location);
   const { consumeDemoReset, getActionStatus, setActionStatus } = useChecklist();
-  const [isEditingAddress, setIsEditingAddress] = useState(false);
-  const [addressFields, setAddressFields, saveAddress] = useLoanDraft<SubjectPropertyData>("subject-property",
+  const [replacement, setReplacement] = useState<Replacement | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  useLoanEditing("collateral-replacement", !!replacement);
+  function beginReplacement() {
+    setReplacement({
+      property: { ...EMPTY_ADDRESS, parcel: "", collateralOwnerId: "", collateralOwnerIds: [], monthlyPropertyTaxes: "", monthlyInsurance: "" },
+      evaluation: { ...EMPTY_FULL_EVAL },
+    });
+  }
+  function discardReplacement() {
+    setReplacement(null);
+    setError("");
+  }
+  async function saveReplacement() {
+    if (!replacement || saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      await applicationStore.replaceCollateral(replacement);
+      onReplaced();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Collateral could not be saved.");
+      setSaving(false);
+    }
+  }
+  const [editingAddress, setIsEditingAddress] = useState(false);
+  const [originalAddress, setOriginalAddress, saveAddress] = useLoanDraft<SubjectPropertyData>("subject-property",
     loadSubjectProperty(subjectPropertyStorageKey));
+  const isEditingAddress = editingAddress || !!replacement;
+  const addressFields = replacement?.property ?? originalAddress;
+  const setAddressFields: typeof setOriginalAddress = next => {
+    if (!replacement) return setOriginalAddress(next);
+    setReplacement(draft => draft && ({ ...draft, property: typeof next === "function" ? next(draft.property) : next }));
+  };
   // Only owners still on the loan are shown; removed borrowers stay saved until edited.
   const savedOwnerIds = normalizeCollateralOwners(addressFields).collateralOwnerIds;
   const collateralOwnerIds = savedOwnerIds.filter(id => borrowers.some(borrower => borrower.id === id));
@@ -578,7 +631,8 @@ export function CollateralContent({
     addressFields,
   );
 
-  const [isSplit, setIsSplit] = useLoanState("appraisal-split", false, false, false);
+  const [savedSplit, setIsSplit] = useLoanState("appraisal-split", false, false, false);
+  const isSplit = !replacement && savedSplit;
   const [activeEvalTab, setActiveEvalTab] = useState(1);
 
   const [isEditingValue, setIsEditingValue] = useState(false);
@@ -623,10 +677,14 @@ export function CollateralContent({
     }
   };
 
-  const activeEvalFields = activeEvalTab === 1 ? eval1Fields : eval2Fields;
+  const activeEvalFields = replacement?.evaluation ?? (activeEvalTab === 1 ? eval1Fields : eval2Fields);
   const setActiveEvalFields = activeEvalTab === 1 ? setEval1Fields : setEval2Fields;
 
   const updateEvalField = (key: keyof FullEvaluationData) => (value: string) => {
+    if (replacement) {
+      setReplacement(draft => draft && ({ ...draft, evaluation: { ...draft.evaluation, [key]: value } }));
+      return;
+    }
     setActiveEvalFields((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -672,6 +730,7 @@ export function CollateralContent({
         paddingBottom: "60px",
         gap: "var(--roads-spacing-component-xl)",
       }}
+      {...(saving ? { inert: "" } : {})}
       data-testid="collateral-content"
     >
       <div className="flex flex-col" style={{ gap: "var(--roads-spacing-component-l)" }}>
@@ -734,8 +793,10 @@ export function CollateralContent({
         <EditControls
           isEditing={isEditingAddress}
           onEdit={() => { setSavedAddressFields({ ...addressFields }); setIsEditingAddress(true); }}
-          onSave={handleAddressSave}
-          onDiscard={() => { setAddressFields({ ...savedAddressFields }); setIsEditingAddress(false); }}
+          onReplace={beginReplacement}
+          busy={saving || (!editingAddress && isEditingValue)}
+          onSave={replacement ? saveReplacement : handleAddressSave}
+          onDiscard={replacement ? discardReplacement : () => { setAddressFields({ ...savedAddressFields }); setIsEditingAddress(false); }}
           testIdPrefix="address"
         />
       </div>
@@ -768,7 +829,7 @@ export function CollateralContent({
           >
             <button
               onClick={handleSplitAppraisal}
-              disabled={isSplit}
+              disabled={isSplit || !!replacement}
               className="body-200-strong"
               style={{
                 backgroundColor: isSplit ? "var(--roads-bg-action-disabled)" : "var(--roads-bg-action)",
@@ -820,16 +881,18 @@ export function CollateralContent({
 
         <EvalValueFields
           fields={activeEvalFields}
-          isEditing={isEditingValue}
+          isEditing={isEditingValue || !!replacement}
           onFieldChange={updateEvalField as (key: keyof EvaluationData) => (value: string) => void}
         />
         </div>
 
+        {error && <p role="alert" style={{ paddingInline: "var(--roads-spacing-component-3xl)", color: "var(--roads-text-error)" }}>{error}</p>}
         <EditControls
-          isEditing={isEditingValue}
+          isEditing={isEditingValue || !!replacement}
+          busy={saving}
           onEdit={handleValueEdit}
-          onSave={handleValueSave}
-          onDiscard={handleValueDiscard}
+          onSave={replacement ? saveReplacement : handleValueSave}
+          onDiscard={replacement ? discardReplacement : handleValueDiscard}
           testIdPrefix="value"
         />
       </div>

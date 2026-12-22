@@ -1,3 +1,4 @@
+import { replacementSections, type Replacement } from "@shared/collateral-replacement";
 import { applicationView, emptyFields, type LoanApplication } from "@shared/loan-application";
 import { queryClient } from "./queryClient";
 import { apiRequest } from "./queryClient";
@@ -66,6 +67,27 @@ export const applicationStore = {
       queryClient.setQueryData(["/api/loans", loanId], applicationView(document));
       if (stageChanged) void queryClient.invalidateQueries({ queryKey: ["/api/loans"], exact: true });
     }).catch(error => { if (epoch === installedEpoch) failure = error.message; }).finally(() => { pending--; notify(); });
+  },
+  replaceCollateral(replacement: Replacement) {
+    if (!document) return Promise.reject(new Error("No active loan."));
+    const loanId = document.loan.id;
+    const installedEpoch = epoch;
+    pending++; notify();
+    const operation = queue.then(async () => {
+      if (failure) throw new Error(failure);
+      if (!document || epoch !== installedEpoch) throw new Error("Reload the active loan before saving.");
+      const next = await applicationRequest(loanId, "/collateral", {
+        method: "PUT", body: JSON.stringify({ replacement, generation: document.generation, revision: document.revision }),
+      });
+      if (epoch !== installedEpoch || !document) throw new Error("The active loan changed. Reload before continuing.");
+      const sections = { ...next.sections, ...document.sections };
+      for (const key of Object.keys(replacementSections(loanId, replacement))) sections[key] = next.sections[key];
+      document = { ...next, sections };
+      queryClient.setQueryData(["/api/loans", loanId], applicationView(document));
+      void queryClient.invalidateQueries({ queryKey: ["/api/loans"], exact: true });
+    }).finally(() => { pending--; notify(); });
+    queue = operation.catch(() => {});
+    return operation;
   },
   withdraw() {
     if (!document) return Promise.reject(new Error("No active loan."));

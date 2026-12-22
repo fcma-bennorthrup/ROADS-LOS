@@ -7,3 +7,7 @@ Collateral Owner is a multi-select of the loan's borrowers only. Non-borrowing s
 **Why:** User chose these options on 2026-12-08 when building the Figma "Collateral Owner" screens.
 
 **How to apply:** The saved list is authoritative; the legacy single-owner field mirrors the first selection so older loans and readers keep working. Leave the Trigger TRID template unchanged; its snapshot must stay identical to the original template.
+
+Change collateral is a draft across Subject Property and Value, including selected owners and both evaluations; restore the original split and values on discard.
+
+**Why:** The user explicitly chose removal on Save, not on confirmation, while preserving borrower options and checklist progress. Keep normal Edit distinct from replacement.

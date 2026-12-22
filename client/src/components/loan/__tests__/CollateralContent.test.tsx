@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { replacementSections } from "@shared/collateral-replacement";
+import { act, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CollateralContent } from "../CollateralContent";
 import { ChecklistPanel } from "./LegacyChecklistResetHarness";
@@ -360,5 +361,61 @@ describe("CollateralContent Subject Property workflow", () => {
     fireEvent.click(screen.getByTestId("address-button-save"));
     fireEvent.click(screen.getByRole("button", { name: "Order Title" }));
     expect(screen.getByTestId("activity-state-title-work-requested")).toBeInTheDocument();
+  });
+});
+
+describe("Change collateral", () => {
+  function setup() {
+    const sections: Record<string, unknown> = {
+      "subject-property": { address1: "Old property", address2: "", city: "", state: "", county: "", zip: "", parcel: "88", monthlyInsurance: "45", monthlyPropertyTaxes: "150", collateralOwnerId: "b", collateralOwnerIds: ["b"] },
+      "appraisal-split": true,
+      "evaluation-1": { estimatedValue: "200" }, "evaluation-2": { estimatedValue: "300" },
+    };
+    vi.spyOn(applicationStore, "read").mockImplementation((key, initial) => (sections[key] ?? initial) as typeof initial);
+    const save = vi.spyOn(applicationStore, "replaceCollateral").mockImplementation(async data => {
+      Object.assign(sections, replacementSections("test", data));
+    });
+    renderCollateral([{ id: "b", name: "Casey Lee" }]);
+    fireEvent.click(screen.getByRole("button", { name: "Change collateral" }));
+    return {save, sections};
+  }
+  it("leaves saved collateral alone on Cancel or Discard Changes", () => {
+    const {save} = setup();
+    const dialog = screen.getByRole("alertdialog", {name: "Confirm change"});
+    expect(dialog).toHaveTextContent("Complete this action if you intend to replace the currently identified collateral with new collateral.");
+    fireEvent.click(within(dialog).getByText("Cancel"));
+    expect(screen.getByText("Old property")).toBeVisible();
+    fireEvent.click(screen.getByTestId("tab-evaluation-2"));
+    fireEvent.click(screen.getByText("Change collateral"));
+    fireEvent.click(screen.getByText("Confirm"));
+    expect(screen.queryByTestId("tab-evaluation-2")).toBeNull();
+    for (const grid of ["subject-property-field-grid", "evaluation-field-grid"]) {
+      for (const input of within(screen.getByTestId(grid)).getAllByRole("textbox")) expect(input).toHaveValue("");
+    }
+    expect(screen.getByTestId("select-collateral-owner")).toHaveTextContent("Select owner(s)");
+    fireEvent.click(screen.getByTestId("select-collateral-owner"));
+    expect(screen.getByText("Casey Lee")).toBeVisible();
+    fireEvent.click(screen.getByTestId("value-button-discard"));
+    expect(screen.getByText("Old property")).toBeVisible();
+    expect(screen.getByTestId("select-collateral-owner")).toHaveTextContent("Casey Lee");
+    expect(screen.getByTestId("field-estimated-value")).toHaveTextContent("300");
+    expect(save).not.toHaveBeenCalled();
+  });
+  it("retains a failed draft and commits both sections together on retry", async () => {
+    const {save, sections} = setup();
+    fireEvent.click(screen.getByText("Confirm"));
+    fireEvent.change(screen.getByTestId("input-address-1"), {target:{value:"New property"}});
+    fireEvent.change(screen.getByTestId("input-estimated-value"), {target:{value:"500"}});
+    save.mockRejectedValueOnce(new Error("Save failed"));
+    fireEvent.click(screen.getByTestId("address-button-save"));
+    expect(await screen.findByText("Save failed")).toBeVisible();
+    expect(screen.getByTestId("input-address-1")).toHaveValue("New property");
+    expect(sections["appraisal-split"]).toBe(true);
+    fireEvent.click(screen.getByTestId("value-button-save"));
+    await waitFor(() => expect(screen.getByText("New property")).toBeVisible());
+    expect(screen.getByTestId("field-estimated-value")).toHaveTextContent("500");
+    expect(sections["subject-property"]).toMatchObject({collateralOwnerIds: [], collateralOwnerId: "", parcel: ""});
+    expect(sections["appraisal-split"]).toBe(false);
+    expect(sections["evaluation-2"]).toMatchObject({estimatedValue: ""});
   });
 });
