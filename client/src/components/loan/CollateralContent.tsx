@@ -81,9 +81,11 @@ function EditControls({
   onDiscard,
   testIdPrefix,
   onReplace,
+  editDisabled,
   busy,
 }: {
   onReplace?: () => void;
+  editDisabled?: boolean;
   busy?: boolean;
   isEditing: boolean;
   onEdit: () => void;
@@ -111,6 +113,7 @@ function EditControls({
       />}
       {!isEditing ? (
         <button
+          disabled={editDisabled}
           onClick={onEdit}
           className="body-200-strong flex items-center"
           style={{
@@ -627,6 +630,7 @@ function CollateralEditor({
 
   const [savedSplit, setIsSplit] = useLoanState("appraisal-split", false, false, false);
   const isSplit = !replacement && savedSplit;
+  const splitDisabled = isSplit || !!replacement;
   const [activeEvalTab, setActiveEvalTab] = useState(1);
 
   const [isEditingValue, setIsEditingValue] = useState(false);
@@ -675,10 +679,7 @@ function CollateralEditor({
   const setActiveEvalFields = activeEvalTab === 1 ? setEval1Fields : setEval2Fields;
 
   const updateEvalField = (key: keyof FullEvaluationData) => (value: string) => {
-    if (replacement) {
-      setReplacement(draft => draft && ({ ...draft, evaluation: { ...draft.evaluation, [key]: value } }));
-      return;
-    }
+    if (replacement) return;
     setActiveEvalFields((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -784,6 +785,7 @@ function CollateralEditor({
             </div>
         </div>
         </div>
+        {error && <p role="alert" style={{ paddingInline: "var(--roads-spacing-component-3xl)", color: "var(--roads-text-error)" }}>{error}</p>}
         <EditControls
           isEditing={isEditingAddress}
           onEdit={() => { setSavedAddressFields({ ...addressFields }); setIsEditingAddress(true); }}
@@ -823,15 +825,15 @@ function CollateralEditor({
           >
             <button
               onClick={handleSplitAppraisal}
-              disabled={isSplit || !!replacement}
+              disabled={splitDisabled}
               className="roads-primary-action body-200-strong"
               style={{
-                backgroundColor: isSplit ? "var(--roads-bg-action-disabled)" : "var(--roads-bg-action)",
+                backgroundColor: splitDisabled ? "var(--roads-bg-action-disabled)" : "var(--roads-bg-action)",
                 color: "var(--roads-text-reverse)",
                 padding: "var(--roads-spacing-component-3xs) var(--roads-spacing-component-xs)",
                 borderRadius: "var(--roads-radius-2xs)",
                 border: "none",
-                cursor: isSplit ? "not-allowed" : "pointer",
+                cursor: splitDisabled ? "not-allowed" : "pointer",
               }}
               data-testid="button-split-appraisal"
             >
@@ -875,18 +877,17 @@ function CollateralEditor({
 
         <EvalValueFields
           fields={activeEvalFields}
-          isEditing={isEditingValue || !!replacement}
+          isEditing={isEditingValue}
           onFieldChange={updateEvalField as (key: keyof EvaluationData) => (value: string) => void}
         />
         </div>
 
-        {error && <p role="alert" style={{ paddingInline: "var(--roads-spacing-component-3xl)", color: "var(--roads-text-error)" }}>{error}</p>}
         <EditControls
-          isEditing={isEditingValue || !!replacement}
-          busy={saving}
+          isEditing={isEditingValue}
+          editDisabled={!!replacement}
           onEdit={handleValueEdit}
-          onSave={replacement ? saveReplacement : handleValueSave}
-          onDiscard={replacement ? discardReplacement : handleValueDiscard}
+          onSave={handleValueSave}
+          onDiscard={handleValueDiscard}
           testIdPrefix="value"
         />
       </div>

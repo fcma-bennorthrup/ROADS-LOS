@@ -398,31 +398,40 @@ describe("Change collateral", () => {
     fireEvent.click(screen.getByText("Change collateral"));
     fireEvent.click(screen.getByText("Confirm"));
     expect(screen.queryByTestId("tab-evaluation-2")).toBeNull();
-    for (const grid of ["subject-property-field-grid", "evaluation-field-grid"]) {
-      for (const input of within(screen.getByTestId(grid)).getAllByRole("textbox")) expect(input).toHaveValue("");
-    }
+    for (const input of within(screen.getByTestId("subject-property-field-grid")).getAllByRole("textbox")) expect(input).toHaveValue("");
+    expect(within(screen.getByTestId("evaluation-field-grid")).queryAllByRole("textbox")).toHaveLength(0);
+    expect(screen.getByTestId("field-estimated-value")).not.toHaveTextContent(/200|300/);
+    expect(screen.getByTestId("value-button-edit")).toBeDisabled();
+    expect(screen.getByTestId("button-split-appraisal")).toBeDisabled();
+    expect(screen.queryByTestId("value-button-save")).toBeNull();
+    expect(screen.queryByTestId("value-button-discard")).toBeNull();
     expect(screen.getByTestId("select-collateral-owner")).toHaveTextContent("Select owner(s)");
     fireEvent.click(screen.getByTestId("select-collateral-owner"));
     expect(screen.getByText("Casey Lee")).toBeVisible();
-    fireEvent.click(screen.getByTestId("value-button-discard"));
+    fireEvent.click(screen.getByTestId("address-button-discard"));
     expect(screen.getByText("Old property")).toBeVisible();
     expect(screen.getByTestId("select-collateral-owner")).toHaveTextContent("Casey Lee");
     expect(screen.getByTestId("field-estimated-value")).toHaveTextContent("300");
+    fireEvent.click(screen.getByTestId("tab-evaluation-1"));
+    expect(screen.getByTestId("field-estimated-value")).toHaveTextContent("200");
+    expect(screen.getByTestId("value-button-edit")).toBeEnabled();
     expect(save).not.toHaveBeenCalled();
   });
   it("retains a failed draft and commits both sections together on retry", async () => {
     const {save, sections} = setup();
     fireEvent.click(screen.getByText("Confirm"));
     fireEvent.change(screen.getByTestId("input-address-1"), {target:{value:"New property"}});
-    fireEvent.change(screen.getByTestId("input-estimated-value"), {target:{value:"500"}});
     save.mockRejectedValueOnce(new Error("Save failed"));
     fireEvent.click(screen.getByTestId("address-button-save"));
     expect(await screen.findByText("Save failed")).toBeVisible();
     expect(screen.getByTestId("input-address-1")).toHaveValue("New property");
     expect(sections["appraisal-split"]).toBe(true);
-    fireEvent.click(screen.getByTestId("value-button-save"));
+    expect(screen.getByTestId("value-button-edit")).toBeDisabled();
+    fireEvent.click(screen.getByTestId("address-button-save"));
     await waitFor(() => expect(screen.getByText("New property")).toBeVisible());
-    expect(screen.getByTestId("field-estimated-value")).toHaveTextContent("500");
+    expect(sections["evaluation-1"]).toMatchObject({estimatedValue: ""});
+    fireEvent.click(screen.getByTestId("value-button-edit"));
+    expect(screen.getByTestId("input-estimated-value")).toHaveValue("");
     expect(sections["subject-property"]).toMatchObject({collateralOwnerIds: [], collateralOwnerId: "", parcel: ""});
     expect(sections["appraisal-split"]).toBe(false);
     expect(sections["evaluation-2"]).toMatchObject({estimatedValue: ""});

@@ -8,6 +8,6 @@ Collateral Owner is a multi-select of the loan's borrowers only. Non-borrowing s
 
 **How to apply:** The saved list is authoritative; the legacy single-owner field mirrors the first selection so older loans and readers keep working. Leave the Trigger TRID template unchanged; its snapshot must stay identical to the original template.
 
-Change collateral is a draft across Subject Property and Value, including selected owners and both evaluations; restore the original split and values on discard.
+Change collateral edits Subject Property only. Value must stay blank and read-only until Subject Property Save or Discard Changes. Discard restores owner selections, split state and both evaluations.
 
 **Why:** The user explicitly chose removal on Save, not on confirmation, while preserving borrower options and checklist progress. Keep normal Edit distinct from replacement.
