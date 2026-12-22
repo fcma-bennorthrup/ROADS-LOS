@@ -93,14 +93,14 @@
 
 .closing-documents-button:disabled {
   background: var(--roads-bg-light);
-  color: var(--roads-text-tertiary);
+  color: var(--roads-text-disabled);
   cursor: not-allowed;
 }
 
 .closing-documents-button-primary:disabled {
   border-color: var(--roads-bg-action-disabled);
   background: var(--roads-bg-action-disabled);
-  color: var(--roads-text-reverse);
+  color: var(--roads-text-disabled);
 }
 
 .closing-disclosure-feedback:empty {

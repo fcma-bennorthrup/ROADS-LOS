@@ -1,0 +1,29 @@
+/* Apply the Almanac color at full strength, including controls disabled by
+   fieldsets. Override local inline colors and opacity utilities, not labels
+   above fields or unrelated secondary/tertiary text. */
+:is(button, input, select, textarea, option, optgroup):disabled,
+:is(input, textarea)[readonly],
+[aria-disabled="true"],
+[aria-readonly="true"],
+:is([role="option"], [role="menuitem"], [role="button"])[data-disabled]:not([data-disabled="false"]),
+label:has(> input:is([type="radio"], [type="checkbox"]):disabled),
+.roads-day-disabled {
+  color: var(--roads-text-disabled) !important;
+  opacity: 1 !important;
+}
+
+/* Buttons may have their own nested, explicitly colored text. */
+:is(button:disabled, [aria-disabled="true"]) :is(span, strong, p),
+label:has(> input:is([type="radio"], [type="checkbox"]):disabled) > span {
+  color: var(--roads-text-disabled) !important;
+}
+
+:is(input, textarea):is(:disabled, [readonly]),
+select:disabled {
+  -webkit-text-fill-color: var(--roads-text-disabled);
+}
+
+:is(input, textarea):is(:disabled, [readonly])::placeholder {
+  color: var(--roads-text-disabled) !important;
+  opacity: 1;
+}

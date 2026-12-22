@@ -7,3 +7,7 @@ Every labeled form field (text, currency, date, dropdown, multi-select, read-onl
 **Why:** The user saw fields of different heights (38/42/44/46px) on Loan Details and asked for "the same size across the application… all the same component" (Dec 2026).
 
 **How to apply:** New fields should be built from the shared field helpers. Don't hand-roll border/padding/height styles per page. Search boxes and textareas are not included.
+
+The disabled text rule includes read-only values, even when rendered as plain text (including Collateral Owner), but not the labels above them.
+
+**Why:** The user approved matching Almanac disabled input text for both disabled controls and read-only fields, superseding the earlier dark read-only treatment. Keep the semantic disabled token distinct from tertiary text even when both use the same gray.

@@ -541,7 +541,7 @@
 }
 
 .closing-borrower-cancel:disabled {
-  color: var(--roads-text-tertiary);
+  color: var(--roads-text-disabled);
   cursor: not-allowed;
 }
 

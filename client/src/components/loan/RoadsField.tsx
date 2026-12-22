@@ -19,6 +19,7 @@ export function roadsFieldBoxStyle(editable: boolean): CSSProperties {
     height: ROADS_FIELD_HEIGHT,
     boxSizing: "border-box",
     padding: "0 var(--roads-spacing-component-m)",
+    color: editable ? "var(--roads-text-primary)" : "var(--roads-text-disabled)",
     backgroundColor: editable ? "var(--roads-bg-primary)" : "var(--roads-bg-light)",
     border: `1px solid ${editable ? "var(--roads-border-dark)" : "var(--roads-border-subtle)"}`,
     borderRadius: "var(--roads-radius-2xs)",
@@ -79,7 +80,7 @@ export function RoadsField({
 }
 
 export function RoadsCurrencyAdornment() {
-  return <span aria-hidden="true" style={{ ...roadsFieldTextStyle, flexShrink: 0, color: "var(--roads-icon-dark)" }}>$</span>;
+  return <span aria-hidden="true" style={{ ...roadsFieldTextStyle, flexShrink: 0, color: "inherit" }}>$</span>;
 }
 
 /** The field box itself: optional leading/trailing adornments around an input or a read-only value. */
@@ -112,7 +113,7 @@ export function RoadsFieldValue({ children, muted }: { children: ReactNode; mute
       overflow: "hidden",
       textOverflow: "ellipsis",
       whiteSpace: "nowrap",
-      color: muted ? "var(--roads-text-tertiary)" : roadsFieldTextStyle.color,
+      color: muted ? "var(--roads-text-tertiary)" : "inherit",
     }}>
       {children === "" || children == null ? "\u00A0" : children}
     </span>

@@ -104,7 +104,7 @@ function IncomeField({
         {hasLeadingIcon && (
           <span
             style={{
-              color: "var(--roads-text-secondary)",
+              color: effectiveEditing ? "var(--roads-text-secondary)" : "inherit",
               fontSize: "16px",
               lineHeight: "20px",
               fontWeight: 600,
@@ -166,7 +166,7 @@ function IncomeField({
               fontSize: "16px",
               fontWeight: 600,
               lineHeight: "20px",
-              color: "var(--roads-text-primary)",
+              color: "inherit",
               minHeight: "20px",
               display: "block",
             }}

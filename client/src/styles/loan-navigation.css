@@ -48,7 +48,7 @@
 .roads-loan-navigation-item svg,
 .roads-loan-navigation-close svg { width: 20px; height: 20px; flex-shrink: 0; }
 .roads-loan-navigation-item:hover:not(:disabled) { background: var(--roads-bg-light); }
-.roads-loan-navigation-item:disabled { color: var(--roads-text-tertiary); cursor: not-allowed; }
+.roads-loan-navigation-item:disabled { color: var(--roads-text-disabled); cursor: not-allowed; }
 .roads-loan-navigation-drawer button:focus-visible,
 .roads-loan-navigation-trigger:focus-visible {
   outline: 2px solid var(--roads-border-brand);

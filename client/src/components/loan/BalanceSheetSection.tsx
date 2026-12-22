@@ -87,7 +87,7 @@ function BalanceSheetField({
         {hasLeadingDollar && (
           <span
             className="label-strong"
-            style={{ color: "var(--roads-text-secondary)", lineHeight: "20px" }}
+            style={{ color: isEditing ? "var(--roads-text-secondary)" : "inherit", lineHeight: "20px" }}
           >
             $
           </span>
@@ -132,7 +132,7 @@ function BalanceSheetField({
               fontSize: "16px",
               fontWeight: 600,
               lineHeight: "20px",
-              color: "var(--roads-text-primary)",
+              color: "inherit",
               minHeight: "20px",
               display: "block",
             }}

@@ -62,7 +62,7 @@ export function RoadsDropdown({
             ...roadsFieldBoxStyle(!disabled),
             justifyContent: "space-between",
             ...roadsFieldTextStyle,
-            color: disabled ? "var(--roads-text-tertiary)" : value ? "var(--roads-text-primary)" : "var(--roads-text-secondary)",
+            color: disabled ? "var(--roads-text-disabled)" : value ? "var(--roads-text-primary)" : "var(--roads-text-secondary)",
             cursor: disabled ? "default" : "pointer",
             textAlign: "left",
           }}

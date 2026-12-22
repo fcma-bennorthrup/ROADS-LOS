@@ -42,7 +42,7 @@ function DeadlineCard({ kind, title, detail, action, onClick }: {
       </div>
     </div>
     <button type="button" className="body-200-strong" disabled={!onClick} onClick={onClick}
-      style={{ minHeight: 24, color: "var(--roads-text-brand)", cursor: onClick ? "pointer" : "default" }}>
+      style={{ minHeight: 24, color: onClick ? "var(--roads-text-brand)" : "var(--roads-text-disabled)", cursor: onClick ? "pointer" : "default" }}>
       {action}
     </button>
   </section>;

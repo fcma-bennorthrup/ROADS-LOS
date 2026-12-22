@@ -70,7 +70,7 @@ export function MilitarySection() {
             <div
               style={{ ...roadsFieldBoxStyle(false), maxWidth: "320px" }}
             >
-              <span className="label-strong" style={{ flex: 1, color: "var(--roads-text-primary)" }}>
+              <span className="label-strong" style={{ flex: 1, color: "inherit" }}>
                 {"\u00A0"}
               </span>
               <Calendar style={{ width: 16, height: 16, color: "var(--roads-icon-dark)" }} />

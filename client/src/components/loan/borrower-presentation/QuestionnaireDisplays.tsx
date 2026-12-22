@@ -140,8 +140,8 @@ export function MoneyDisplayField({ value, label, testId }: { value: string; lab
       <div
         style={{ ...roadsFieldBoxStyle(false), maxWidth: "320px" }}
       >
-        <span className="label-strong" style={{ color: "var(--roads-text-secondary)" }}>$</span>
-        <span className="label-strong" style={{ flex: 1, color: "var(--roads-text-primary)" }}>
+        <span className="label-strong" style={{ color: "inherit" }}>$</span>
+        <span className="label-strong" style={{ flex: 1, color: "inherit" }}>
           {applicationStore.read(`question-${testId}`, value) || "\u00A0"}
         </span>
       </div>

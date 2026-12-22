@@ -120,7 +120,7 @@ export function ChangeCircumstanceDialog({ onClose, onSave, record, records, onS
             </div>}
             <div style={fieldStyle}>
               <span className="label-strong" style={{ lineHeight: "16px" }}>Reason</span>
-              {record ? <p className="body-100" data-testid="text-circumstance-reason" style={{ margin: 0, overflowWrap: "anywhere" }}>
+              {record ? <p className="body-100" data-testid="text-circumstance-reason" style={{ color: "var(--roads-text-disabled)", margin: 0, overflowWrap: "anywhere" }}>
                 {circumstanceReasonLabel(record.reason)}
               </p> : <div className="roads-circumstance-reason">
                 <RoadsDropdown value={reason} onChange={value => {

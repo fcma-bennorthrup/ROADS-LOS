@@ -72,7 +72,7 @@ export function RoadsDatePicker({ value, onChange, disabled = false, testId }: R
           style={{
             ...roadsFieldInputStyle,
             cursor: disabled ? "not-allowed" : "text",
-            opacity: disabled ? 0.7 : 1,
+            color: disabled ? "var(--roads-text-disabled)" : roadsFieldInputStyle.color,
           }}
           data-testid={testId}
         />

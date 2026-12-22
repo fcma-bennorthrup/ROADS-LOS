@@ -73,7 +73,7 @@
 .pipeline-pagination { min-height: 40px; display: flex; align-items: center; justify-content: flex-end; gap: var(--roads-spacing-component-xl); padding: var(--roads-spacing-component-xs) var(--roads-spacing-component-l); background: var(--roads-bg-light); border-radius: 0 0 var(--roads-radius-xs) var(--roads-radius-xs); }
 .pipeline-pagination label { display: flex; align-items: center; gap: var(--roads-spacing-component-xs); }
 .pipeline-pagination select { background: transparent; border-bottom: 1px solid var(--roads-border-dark); }
-.pipeline-pagination button:disabled { color: var(--roads-text-tertiary); cursor: not-allowed; }
+.pipeline-pagination button:disabled { color: var(--roads-text-disabled); cursor: not-allowed; }
 .pipeline-state { text-align: center; min-height: 240px; padding: var(--roads-spacing-layout-xs) var(--roads-spacing-component-xl); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: var(--roads-spacing-component-l); background: var(--roads-bg-light); flex-shrink: 0; overflow-wrap: anywhere; }
 .pipeline-panel > .pipeline-state { flex: 1; }
 .pipeline-error { color: var(--roads-text-error); }

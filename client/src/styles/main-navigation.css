@@ -40,7 +40,7 @@
   .roads-main-nav .roads-main-nav-toggle { opacity: 1; pointer-events: auto; }
 }
 .roads-main-nav [aria-current="page"] { color: var(--roads-icon-brand); }
-.roads-main-nav button:disabled { color: var(--roads-text-tertiary); cursor: not-allowed; }
+.roads-main-nav button:disabled { color: var(--roads-text-disabled); cursor: not-allowed; }
 .roads-main-nav a:focus-visible, .roads-main-nav button:focus-visible { outline: 2px solid var(--roads-border-brand); outline-offset: var(--roads-spacing-component-2xs); }
 .roads-main-nav-error { position: fixed; left: var(--roads-nav-width, 80px); top: 0; z-index: 50; padding: var(--roads-spacing-component-l); background: var(--roads-bg-error-subtle); color: var(--roads-text-error); }
 .roads-loan-shell { margin-left: 0; }
