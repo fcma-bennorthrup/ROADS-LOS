@@ -5,18 +5,18 @@ import { ChangeCircumstanceDialog } from "../ChangeCircumstanceDialog";
 vi.mock("@/contexts/loan-application-context", () => ({ useLoanEditing: vi.fn() }));
 afterEach(cleanup);
 describe("Change of circumstance dialog", () => {
-  it("requires both inputs and retains entered context when saving fails", async () => {
+  it("requires both inputs and retains the explanation when saving fails", async () => {
     const onSave = vi.fn().mockRejectedValue(new Error("Network unavailable"));
     const onClose = vi.fn();
     render(<ChangeCircumstanceDialog onSave={onSave} onClose={onClose} />);
     expect(screen.getByTestId("button-save-change-circumstance")).toBeDisabled();
     fireEvent.click(screen.getByLabelText("Reason"));
     fireEvent.click(screen.getByRole("button", { name: "Extraordinary event" }));
-    fireEvent.change(screen.getByLabelText("Context"), { target: { value: "  Internal correction  " } });
+    fireEvent.change(screen.getByLabelText("Explanation"), { target: { value: "  Internal correction  " } });
     fireEvent.click(screen.getByTestId("button-save-change-circumstance"));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Network unavailable"));
     expect(onSave).toHaveBeenCalledWith("extraordinary-event", "Internal correction");
-    expect(screen.getByLabelText("Context")).toHaveValue("  Internal correction  ");
+    expect(screen.getByLabelText("Explanation")).toHaveValue("  Internal correction  ");
     expect(onClose).not.toHaveBeenCalled();
   });
   it("shows a saved record read-only with no save action", () => {
@@ -26,7 +26,7 @@ describe("Change of circumstance dialog", () => {
       context: "Customer requested a change.", changes: [],
     }} />);
     expect(screen.getByTestId("text-circumstance-reason")).toHaveTextContent("Consumer Requested Changes");
-    expect(screen.getByLabelText("Context")).toHaveAttribute("readonly");
+    expect(screen.getByLabelText("Explanation")).toHaveAttribute("readonly");
     expect(screen.queryByTestId("button-save-change-circumstance")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Back to controls" }));
     expect(close).toHaveBeenCalledOnce();
@@ -34,9 +34,12 @@ describe("Change of circumstance dialog", () => {
   it("offers only the current reasons and still labels records saved with a retired reason", () => {
     render(<ChangeCircumstanceDialog onSave={vi.fn()} onClose={vi.fn()} />);
     fireEvent.click(screen.getByLabelText("Reason"));
-    for (const label of ["Extraordinary event", "New information available", "Change in consumer's eligibility",
+    expect(screen.queryByText(/Selecting a reason alone/)).toBeNull();
+    expect(screen.getAllByTestId(/^select-circumstance-reason-option-/).map(item => item.textContent)).toEqual([
+      "Extraordinary event", "New information available", "Change in consumer's eligibility",
       "Consumer Requested Changes", "Interest rate dependent changes", "Expiration of Loan Estimate",
-      "Delayed settlement/Construction Loan"]) expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
+      "Delayed settlement/Construction Loan",
+    ]);
     expect(screen.queryByRole("button", { name: "Not a valid change of circumstance" })).not.toBeInTheDocument();
     cleanup();
     render(<ChangeCircumstanceDialog onClose={vi.fn()} record={{

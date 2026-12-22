@@ -41,7 +41,7 @@ export function ChangeCircumstanceDialog({ onClose, onSave, record, records, onS
   async function save() {
     if (submitting.current || readOnly || !onSave) return;
     if (!valid || !reason) {
-      setError("Select a reason and enter context between 1 and 5,000 characters.");
+      setError("Select a reason and enter an explanation of 1 to 5,000 characters.");
       return;
     }
     submitting.current = true;
@@ -85,7 +85,11 @@ export function ChangeCircumstanceDialog({ onClose, onSave, record, records, onS
             white-space: normal !important; overflow-wrap: anywhere;
           }
           .roads-circumstance-reason > div > div {
-            width: 100%; min-width: 0 !important; max-height: 240px !important;
+            width: 100%; min-width: 0 !important; max-height: 200px !important;
+          }
+          .roads-circumstance-reason > div > div > button {
+            flex-shrink: 0; min-height: 40px;
+            padding: var(--roads-spacing-component-xs) var(--roads-spacing-component-m) !important;
           }
           .roads-circumstance-reason button > span {
             min-width: 0; overflow: visible !important; text-overflow: clip !important;
@@ -131,21 +135,21 @@ export function ChangeCircumstanceDialog({ onClose, onSave, record, records, onS
               </div>}
             </div>
             <div style={fieldStyle}>
-              <label htmlFor="change-circumstance-context" className="label-strong" style={{ lineHeight: "16px" }}>Context</label>
+              <label htmlFor="change-circumstance-context" className="label-strong" style={{ lineHeight: "16px" }}>Explanation</label>
               <textarea id="change-circumstance-context" className="body-100" value={record ? record.context : context}
                 readOnly={readOnly} disabled={saving} required={!readOnly} rows={4}
                 onChange={event => setContext(event.target.value)}
                 aria-describedby={!readOnly ? "change-circumstance-context-count" : undefined}
                 data-testid="input-circumstance-context"
                 style={{
-                  width: "100%", minWidth: 0, minHeight: 112, resize: "vertical",
+                  width: "100%", minWidth: 0, minHeight: 120, resize: "vertical",
                   padding: "var(--roads-spacing-component-s) var(--roads-spacing-component-m)",
                   background: "var(--roads-bg-primary)", border: "1px solid var(--roads-border-dark)",
                   borderRadius: "var(--roads-radius-2xs)", color: "var(--roads-text-primary)",
                   lineHeight: "20px", fontWeight: 600,
                 }} />
               {!readOnly && <span id="change-circumstance-context-count" className="body-100"
-                style={{ color: trimmedContext.length > 5000 ? "var(--roads-text-error)" : "var(--roads-text-secondary)", textAlign: "right" }}>
+                style={{ color: trimmedContext.length > 5000 ? "var(--roads-text-error)" : "var(--roads-text-primary)", textAlign: "right", lineHeight: "16px" }}>
                 {trimmedContext.length.toLocaleString()} / 5,000 characters
               </span>}
             </div>
@@ -157,10 +161,6 @@ export function ChangeCircumstanceDialog({ onClose, onSave, record, records, onS
                 }) : record.savedAt}
               </time>
             </div>}
-            <p className="body-100" style={{ margin: 0, color: "var(--roads-text-secondary)", lineHeight: "20px" }}>
-              Selecting a reason alone does not establish TRID eligibility. Interest rate dependent changes apply only to rate-related fees.
-              {" "}Source: Regulation Z, 12 CFR 1026.19(e)(3)(iv)(A)–(F).
-            </p>
             {error && <p role="alert" className="body-100" data-testid="text-circumstance-error"
               style={{ margin: 0, color: "var(--roads-text-error)" }}>{error}</p>}
           </div>

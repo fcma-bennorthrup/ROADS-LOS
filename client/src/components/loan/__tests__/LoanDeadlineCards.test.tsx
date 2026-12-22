@@ -104,15 +104,15 @@ describe("Loan deadline cards", () => {
     app.sections["fee-circumstances"] = {pending, records:[old]};
     const view = render(<LoanDeadlineCards app={app} showEcoa showTrid />);
     fireEvent.click(screen.getByText("Change of Circumstance Reason"));
-    expect(screen.getByLabelText("Context")).toHaveValue("");
+    expect(screen.getByLabelText("Explanation")).toHaveValue("");
     fireEvent.click(screen.getByLabelText("Reason"));
     fireEvent.click(screen.getByText("Extraordinary event"));
-    fireEvent.change(screen.getByLabelText("Context"), {target:{value:"Example event"}});
+    fireEvent.change(screen.getByLabelText("Explanation"), {target:{value:"Example event"}});
     fireEvent.click(screen.getByTestId("button-save-change-circumstance"));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(store.write).toHaveBeenCalledTimes(1);
     expect(app.sections["fee-circumstances"]).toMatchObject({pending, records:[old, {context:"Example event",changes:[]}]});
     view.rerender(<LoanCircumstanceViewer onClose={vi.fn()} />);
-    expect(screen.getByLabelText("Context")).toHaveValue("Example event");
+    expect(screen.getByLabelText("Explanation")).toHaveValue("Example event");
   });
 });
