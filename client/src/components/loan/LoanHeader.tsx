@@ -102,7 +102,7 @@ export function LoanHeader({
       >
         <BreadcrumbBar loanNumber={loanNumber} activityPanelOpen={activityPanelOpen} toggleActivityPanel={toggleActivityPanel} />
         <StageStepper key={`${app?.loan.id ?? loanNumber}:${app?.generation ?? 0}`} />
-        <div className="flex flex-wrap items-center justify-between" style={{ padding: "0 var(--roads-spacing-component-xl)", gap: "var(--roads-spacing-component-l)" }}>
+        <div className="flex flex-wrap items-center justify-start" style={{ padding: "0 var(--roads-spacing-component-xl)", gap: "var(--roads-spacing-component-xl)" }}>
           <HeaderTextBlock
             loanType={loanType}
             loanNumber={loanNumber}
