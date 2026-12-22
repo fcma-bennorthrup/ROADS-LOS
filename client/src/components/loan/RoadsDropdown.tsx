@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { ChevronDown, Check } from "lucide-react";
-import { roadsFieldBoxStyle, roadsFieldTextStyle } from "./RoadsField";
+import { ChevronDown, Check, Search } from "lucide-react";
+import { RoadsFieldBox, roadsFieldInputStyle, roadsFieldBoxStyle, roadsFieldTextStyle } from "./RoadsField";
 
 export interface DropdownOption {
   value: string;
@@ -17,6 +17,7 @@ interface RoadsDropdownProps {
   openUpward?: boolean;
   ariaLabel?: string;
   disabled?: boolean;
+  searchable?: boolean;
 }
 
 export function RoadsDropdown({
@@ -29,8 +30,14 @@ export function RoadsDropdown({
   openUpward = false,
   ariaLabel,
   disabled = false,
+  searchable = false,
 }: RoadsDropdownProps) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const firstOption = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const filtered = searchable ? options.filter(option =>
+    option.label.toLowerCase().includes(query.trim().toLowerCase())) : options;
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -38,7 +45,7 @@ export function RoadsDropdown({
   }, [disabled]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) { setQuery(""); return; }
     function handleClickOutside(e: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
@@ -51,11 +58,22 @@ export function RoadsDropdown({
   const selectedLabel = options.find((o) => o.value === value)?.label || "";
 
   return (
-    <div style={{ position: "relative", flex: variant === "inline" ? 1 : undefined }} ref={containerRef}>
+    <div style={{ position: "relative", flex: variant === "inline" ? 1 : undefined }} ref={containerRef}
+      onKeyDown={event => {
+        if (searchable && open && event.key === "Escape") {
+          event.stopPropagation();
+          setOpen(false);
+          trigger.current?.focus();
+        }
+      }}
+      onBlur={event => {
+        if (searchable && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}>
       {variant !== "inline" ? (
         <button
           type="button"
           disabled={disabled}
+          ref={trigger}
           aria-expanded={!disabled && open}
           onClick={() => setOpen((v) => !v)}
           style={{
@@ -129,14 +147,28 @@ export function RoadsDropdown({
             overflowY: "auto",
           }}
         >
-          {options.map((opt) => {
+          {searchable && <RoadsFieldBox editable leading={<Search size={16} aria-hidden />} style={{ borderColor: "var(--roads-border-brand)" }}>
+            <input autoFocus aria-label={`Search ${ariaLabel ?? "options"}`} style={roadsFieldInputStyle}
+              value={query} onChange={event => setQuery(event.target.value)}
+              onKeyDown={event => {
+                if (event.key === "ArrowDown" || event.key === "Enter") {
+                  event.preventDefault();
+                  const first = firstOption.current;
+                  if (event.key === "Enter") first?.click();
+                  else first?.focus();
+                }
+              }} />
+          </RoadsFieldBox>}
+          {searchable && !filtered.length && <span className="body-100" role="status">No results</span>}
+          {filtered.map((opt) => {
             const isSelected = value === opt.value;
             return (
               <button
                 key={opt.value}
+                ref={searchable && opt === filtered[0] ? firstOption : undefined}
                 type="button"
                 className={isSelected ? "label-strong" : "body-100"}
-                onClick={() => { onChange(opt.value); setOpen(false); }}
+                onClick={() => { onChange(opt.value); setOpen(false); if (searchable) trigger.current?.focus(); }}
                 style={{
                   display: "flex",
                   alignItems: "center",

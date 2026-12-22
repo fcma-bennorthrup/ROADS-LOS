@@ -23,3 +23,7 @@ Blend imports must not populate liabilities; those come from the simulated credi
 Keep the ECOA and TRID clock controls hidden in the existing icons, with no visible dropdown affordance.
 
 **Why:** The user requested a hidden demo feature and selected “Save and stay fixed” for each loan, not a change to regulatory trigger dates.
+
+Borrower Information uses the Figma examples for SIC and Owner Operation, not an authoritative catalog. Keep legacy MLA data hidden, not mapped to military status.
+
+**Why:** The user chose examples for now and requested hiding the checkbox without removing existing values.

@@ -1,5 +1,5 @@
 import "./LoanContentLayout.css";
-import { ROADS_FIELD_HEIGHT, RoadsFieldBox, RoadsFieldValue, RoadsTextInput, roadsFieldInputStyle } from "./RoadsField";
+import { RoadsFieldBox, RoadsFieldValue, RoadsTextInput, roadsFieldInputStyle } from "./RoadsField";
 import { useState, useRef } from "react";
 import { applicationStore } from "@/lib/loan-application-store";
 import { Pencil, Calendar, ChevronDown } from "lucide-react";
@@ -17,7 +17,17 @@ const MARITAL_OPTIONS = [
   { value: "widowed", label: "Widowed" },
 ];
 
+const MILITARY_STATUS_OPTIONS = [
+  { value: "active", label: "Yes - Active Duty" },
+  { value: "inactive", label: "No - Not Active Duty" },
+];
+
+// Prototype examples from the Origination design, not a full SIC catalog.
+const SIC_OPTIONS = ["Rural Home Loans", "Corn", "Cotton Ginning"].map(label => ({ value: label, label }));
+const OWNER_OPERATION_OPTIONS = [{ value: "Rural Home", label: "Rural Home" }];
+
 const FARM_OPTIONS = [
+  { value: "rural_resident", label: "Rural Resident" },
   { value: "none", label: "None" },
   { value: "part_time", label: "Part Time Farmer" },
   { value: "full_time", label: "Full Time Farmer" },
@@ -91,6 +101,11 @@ interface BorrowerInfo {
   dependents: string;
   dependentsAges: string;
   farmInvolvement: string;
+  militaryStatusCode?: string;
+  militaryStatusReportDate?: string;
+  sic?: string;
+  ownerOperation?: string;
+  yearBeganFarming?: string;
   mla: boolean;
 }
 
@@ -236,7 +251,7 @@ function TextField({
     >
       <FieldLabel>{label}</FieldLabel>
       {isEditing ? (
-        <RoadsTextInput editable value={value} onChange={onChange} testId={`input-${testId}`} />
+        <RoadsTextInput editable value={value} inputProps={{ "aria-label": label }} onChange={onChange} testId={`input-${testId}`} />
       ) : (
         <ReadOnlyDisplay value={value} />
       )}
@@ -276,6 +291,7 @@ function DateField({
         <RoadsFieldBox editable>
           <input
             type="date"
+            aria-label={label}
             value={value}
             onChange={(e) => onChange(e.target.value)}
             style={roadsFieldInputStyle}
@@ -296,6 +312,7 @@ function DropdownField({
   label,
   value,
   options,
+  searchable,
   isEditing,
   onChange,
   testId,
@@ -303,6 +320,7 @@ function DropdownField({
   label: string;
   value: string;
   options: { value: string; label: string }[];
+  searchable?: boolean;
   isEditing: boolean;
   onChange: (v: string) => void;
   testId: string;
@@ -320,6 +338,8 @@ function DropdownField({
           value={value}
           onChange={onChange}
           options={options}
+          ariaLabel={label}
+          searchable={searchable}
           testId={`select-${testId}`}
         />
       ) : (
@@ -492,7 +512,7 @@ function PersonalInfoSection({
           <TextField label="Last Name" value={data.lastName} isEditing={isEditing} onChange={setField("lastName")} testId="last-name" />
           <TextField label="SSN" value={data.ssn} isEditing={isEditing} onChange={setField("ssn")} testId="ssn" />
           <DateField label="DOB" value={data.dob} isEditing={isEditing} onChange={setField("dob")} testId="dob" />
-          <TextField label="Phone" value={data.phone} isEditing={isEditing} onChange={setField("phone")} testId="phone" />
+          <TextField label="Phone Number" value={data.phone} isEditing={isEditing} onChange={setField("phone")} testId="phone" />
           <TextField label="Email Address" value={data.email} isEditing={isEditing} onChange={setField("email")} testId="email" />
         </div>
 
@@ -519,7 +539,13 @@ function PersonalInfoSection({
           />
           <TextField label="Dependents" value={data.dependents} isEditing={isEditing} onChange={setField("dependents")} testId="dependents" />
           <TextField label="Dependent's Ages" value={data.dependentsAges} isEditing={isEditing} onChange={setField("dependentsAges")} testId="dependents-ages" />
-          <div className="flex items-end" style={{ gap: "var(--roads-spacing-component-l)" }}>
+          <DropdownField label="Military Status Code" value={data.militaryStatusCode ?? ""} options={MILITARY_STATUS_OPTIONS}
+            isEditing={isEditing} onChange={setField("militaryStatusCode")} testId="military-status-code" />
+          <DateField label="Military Status Report Date" value={data.militaryStatusReportDate ?? ""}
+            isEditing={isEditing} onChange={setField("militaryStatusReportDate")} testId="military-status-report-date" />
+        </div>
+
+        <div className="flex flex-wrap" style={{ gap: "var(--roads-spacing-component-3xl)" }}>
           <DropdownField
             label="Farm Involvement"
             value={data.farmInvolvement}
@@ -528,21 +554,12 @@ function PersonalInfoSection({
             onChange={setField("farmInvolvement")}
             testId="farm-involvement"
           />
-          <label
-            className="label-strong flex items-center"
-            style={{ height: ROADS_FIELD_HEIGHT, gap: "var(--roads-spacing-component-xs)", color: "var(--roads-text-primary)" }}
-          >
-            <input
-              type="checkbox"
-              checked={data.mla ?? false}
-              disabled={!isEditing}
-              onChange={(event) => setField("mla")(event.target.checked)}
-              style={{ width: 16, height: 16, accentColor: "var(--roads-bg-action)" }}
-              data-testid="checkbox-mla"
-            />
-            MLA
-          </label>
-          </div>
+          <DropdownField label="Standard Industry Classification (SIC)" value={data.sic ?? ""} options={SIC_OPTIONS}
+            searchable isEditing={isEditing} onChange={setField("sic")} testId="sic" />
+          <DropdownField label="Owner Operation" value={data.ownerOperation ?? ""} options={OWNER_OPERATION_OPTIONS}
+            isEditing={isEditing} onChange={setField("ownerOperation")} testId="owner-operation" />
+          <TextField label="Year Began Farming" value={data.yearBeganFarming ?? ""}
+            isEditing={isEditing} onChange={setField("yearBeganFarming")} testId="year-began-farming" />
         </div>
       </div>
 
@@ -623,6 +640,7 @@ export function BorrowerInformationContent() {
       {borrowers.length > 1 && <BorrowerTabs active={selectedBorrower} onChange={setActiveBorrower} borrowers={borrowers} />}
 
       <PersonalInfoSection
+        key={selectedBorrower}
         borrowerName={borrower.name}
         isPrimary={borrower.isPrimary}
         data={data}
