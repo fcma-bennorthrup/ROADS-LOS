@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Clock3 } from "lucide-react";
 import { addDays, differenceInCalendarDays, format, isValid, parseISO, startOfTomorrow } from "date-fns";
 import type { LoanApplication } from "@shared/loan-application";
 import { EMPTY_CIRCUMSTANCES, FEE_CIRCUMSTANCES_KEY, feeCircumstancesSchema, type CircumstanceReason } from "@shared/fee-circumstances";
@@ -32,9 +33,12 @@ function DeadlineCard({ kind, title, detail, action, onClick }: {
     backgroundColor: `var(--roads-bg-${tone}-subtle)`,
     borderRadius: "var(--roads-radius-2xs)", color: "var(--roads-text-primary)",
   }}>
-    <div className="flex flex-wrap items-center" style={{ columnGap: "var(--roads-spacing-component-m)" }}>
-      <h2 className="label-strong" data-testid={`chip-${kind}-days`}>{title}</h2>
-      <p className="body-200">{detail}</p>
+    <div className="flex items-center" style={{ gap: "var(--roads-spacing-component-xs)" }}>
+      <Clock3 aria-hidden size={16} color={`var(--roads-text-${tone})`} className="shrink-0" />
+      <div className="flex flex-wrap items-center" style={{ columnGap: "var(--roads-spacing-component-m)" }}>
+        <h2 className="label-strong" data-testid={`chip-${kind}-days`}>{title}</h2>
+        <p className="body-200">{detail}</p>
+      </div>
     </div>
     <button type="button" className="body-200-strong" disabled={!onClick} onClick={onClick}
       style={{ minHeight: 24, color: onClick ? "var(--roads-text-brand)" : "var(--roads-text-disabled)", cursor: onClick ? "pointer" : "default" }}>
