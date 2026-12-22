@@ -379,6 +379,15 @@ describe("Change collateral", () => {
     fireEvent.click(screen.getByRole("button", { name: "Change collateral" }));
     return {save, sections};
   }
+  it("closes the confirmation from the header without starting a replacement", () => {
+    const { save } = setup();
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.getByText("Old property")).toBeVisible();
+    expect(screen.getByText("Change collateral")).toBeEnabled();
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it("leaves saved collateral alone on Cancel or Discard Changes", () => {
     const {save} = setup();
     const dialog = screen.getByRole("alertdialog", {name: "Confirm change"});

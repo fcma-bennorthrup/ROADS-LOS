@@ -1,4 +1,4 @@
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { AlmanacConfirmation } from "@/components/ui/AlmanacConfirmation";
 import { emptyEvaluation, type Replacement } from "@shared/collateral-replacement";
 import { useEffect, useState } from "react";
 import { useLoanDraft, useLoanEditing, useLoanState } from "@/contexts/loan-application-context";
@@ -96,25 +96,18 @@ function EditControls({
       className="flex items-center justify-end"
       style={{ padding: "0 var(--roads-spacing-component-3xl)", gap: "var(--roads-spacing-component-xs)" }}
     >
-      {!isEditing && onReplace && <AlertDialog>
-        <AlertDialogTrigger className="body-200-strong" disabled={busy} style={{
-          backgroundColor: "var(--roads-bg-primary)", border: "1px solid var(--roads-border-dark)",
-          borderRadius: "var(--roads-radius-2xs)", padding: "var(--roads-spacing-component-3xs) var(--roads-spacing-component-xs)",
-          color: "var(--roads-text-primary)",
-        }}>Change collateral</AlertDialogTrigger>
-        <AlertDialogContent style={{ backgroundColor: "var(--roads-bg-primary)", color: "var(--roads-text-primary)" }}>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="headline-200">Confirm change</AlertDialogTitle>
-            <AlertDialogDescription className="body-100" style={{ color: "var(--roads-text-primary)" }}>
-              Complete this action if you intend to replace the currently identified collateral with new collateral.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={onReplace} style={{ backgroundColor: "var(--roads-bg-action)", color: "var(--roads-text-reverse)" }}>Confirm</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>}
+      {!isEditing && onReplace && <AlmanacConfirmation
+        title="Confirm change"
+        description="Complete this action if you intend to replace the currently identified collateral with new collateral."
+        onConfirm={onReplace}
+        trigger={
+          <button type="button" className="body-200-strong" disabled={busy} style={{
+            backgroundColor: "var(--roads-bg-primary)", border: "1px solid var(--roads-border-dark)",
+            borderRadius: "var(--roads-radius-2xs)", padding: "var(--roads-spacing-component-3xs) var(--roads-spacing-component-xs)",
+            color: "var(--roads-text-primary)",
+          }}>Change collateral</button>
+        }
+      />}
       {!isEditing ? (
         <button
           onClick={onEdit}
